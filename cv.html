@@ -315,7 +315,7 @@
 
     <section>
       <h2 class="eyebrow">Summary</h2>
-      <p class="summary">Backend engineer with <strong>3+ years of commercial experience</strong>, <strong>sole architect</strong> of a production NestJS/MongoDB platform built on <strong>hexagonal architecture</strong> - domain entities free of persistence concerns, narrow purpose-built read/write ports instead of a monolithic repository layer, and a hybrid event-dispatch system for eventual consistency between aggregates. Comfortable diagnosing production incidents down to root cause and shipping the fix under real constraints (legacy schema quirks, rate-limited third-party APIs, single-writer storage engines). Actively specialising in <strong>Go</strong> for self-hosted, API-first services, and going deeper into <strong>Rust</strong> through hobby projects. Looking for a backend role in the <strong>EU</strong> with relocation support.</p>
+      <p class="summary">Backend engineer with <strong>3+ years of commercial experience</strong>, <strong>sole architect</strong> of a production NestJS/MongoDB platform built on <strong>clean architecture</strong> - domain entities free of persistence concerns, narrow purpose-built read/write ports instead of a monolithic repository layer, and a hybrid event-dispatch system for eventual consistency between aggregates. Comfortable diagnosing production incidents down to root cause and shipping the fix under real constraints (legacy schema quirks, rate-limited third-party APIs, single-writer storage engines). Actively specialising in <strong>Go</strong> for self-hosted, API-first services, and going deeper into <strong>Rust</strong> through hobby projects. Looking for a backend role in the <strong>EU</strong> with relocation support.</p>
     </section>
 
     <section>
@@ -329,11 +329,12 @@
           <span class="tag lead">Go</span>
           <span class="tag">SQL</span>
           <span class="tag">Rust</span>
+          <span class="tag">Python</span>
         </dd>
         <dt>Backend</dt>
         <dd class="tags">
           <span class="tag">REST APIs</span>
-          <span class="tag">Hexagonal architecture</span>
+          <span class="tag">Clean architecture</span>
           <span class="tag">DDD</span>
           <span class="tag">Domain events</span>
           <span class="tag">Event sourcing / outbox</span>
@@ -341,6 +342,7 @@
           <span class="tag">BullMQ / Redis</span>
           <span class="tag">Playwright/CDP automation</span>
           <span class="tag">WebSockets</span>
+          <span class="tag">FastAPI</span>
         </dd>
         <dt>Frontend</dt>
         <dd class="tags">
@@ -380,7 +382,7 @@
 
         <div class="job-block">
           <h4 class="job-block-title">Link-building / backlink-monitoring platform <span class="block-stack">(NestJS + MongoDB, pnpm monorepo)</span> - <span class="block-role">sole architect and primary author</span></h4>
-          <p class="bullet">Designed the <strong>hexagonal architecture</strong> from scratch: domain entities with no persistence concerns, unit-tested without a database, plus narrow read/write ports per domain instead of one fat repository - dashboards and reports get denormalized, query-optimized data without touching write-side invariants.</p>
+          <p class="bullet">Designed the <strong>clean architecture</strong> from scratch: domain entities with no persistence concerns, unit-tested without a database, plus narrow read/write ports per domain instead of one fat repository - dashboards and reports get denormalized, query-optimized data without touching write-side invariants.</p>
           <p class="bullet">Built a <strong>hybrid event-dispatch system</strong> (change-stream watch + polling fallback with lease-based claiming) for eventual consistency between aggregates, storing every event as a replayable outbox.</p>
           <p class="bullet">Diagnosed a bulk-persist regression (40s for ~1,150 rows) as a <strong>missing index</strong>, not an architecture problem, before a multi-day queue-split was greenlit - the real fix cut write time to under 1 second.</p>
           <p class="bullet">Redesigned a 30K-row scraping bulk-write that silently hung 7-21 minutes with no retries into <strong>chunked, idempotent upsert batches</strong> with per-chunk timeouts and queue-level retry.</p>
@@ -402,13 +404,15 @@
           <p class="bullet">Adapted an existing <strong>undo/redo engine</strong> to a second data domain via a generic adapter interface without touching the engine's core, including a TTL soft-delete edge case that could otherwise silently corrupt restores.</p>
         </div>
 
+        <p class="bullet">Built a <strong>Python/FastAPI sync layer</strong> that diffed the internal client database against Uptime Kuma's monitor set and created, updated, or deleted monitors to match - each one provisioned with the right proxy, notification channels, and checks per client, replacing manual monitor upkeep.</p>
+
         <p class="job-note">Also maintained a legacy Laravel (PHP) tool, migrated the operator dashboard from server-rendered HTML to a Vite + React SPA, dockerised services, and ran Bitbucket Pipelines CI/CD across the monorepo.</p>
       </div>
 
       <div class="job">
         <div class="job-head">
-          <h3 class="job-title">Software Developer (IT), <span class="company">Volgograd State Technical University</span></h3>
-          <span class="job-meta">2020 - 2023</span>
+          <h3 class="job-title">Software Developer (IT), <span class="company">Volgograd State University of Architecture and Civil Engineering</span></h3>
+          <span class="job-meta">Aug 2020 - Jan 2024</span>
         </div>
         <p class="job-sub">Volgograd, Russia</p>
         <p class="bullet">Maintained the university's <strong>remote-learning platform</strong> used by students and staff.</p>
@@ -445,17 +449,17 @@
           <h2 class="eyebrow">Education</h2>
           <div class="item">
             <div class="deg">M.Sc. - Information Systems &amp; Technologies (09.04.02)</div>
-            <div class="deg-sub">Volgograd State Technical University · 2023-2026</div>
+            <div class="deg-sub">Volgograd State University of Architecture and Civil Engineering · 2023-2026</div>
           </div>
           <div class="item">
             <div class="deg">B.Sc. - Information Systems &amp; Technologies (09.03.02)</div>
-            <div class="deg-sub">Volgograd State Technical University · 2019-2023</div>
+            <div class="deg-sub">Volgograd State University of Architecture and Civil Engineering · 2019-2023</div>
           </div>
         </div>
         <div>
           <h2 class="eyebrow">Languages</h2>
           <div class="lang-row"><span class="lang-name">Russian</span><span class="lang-lvl">Native</span></div>
-          <div class="lang-row"><span class="lang-name">English</span><span class="lang-lvl">Intermediate · improving</span></div>
+          <div class="lang-row"><span class="lang-name">English</span><span class="lang-lvl">A2 · Elementary</span></div>
         </div>
       </div>
     </section>

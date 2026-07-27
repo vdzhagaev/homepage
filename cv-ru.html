@@ -315,7 +315,7 @@
 
     <section>
       <h2 class="eyebrow">Summary</h2>
-      <p class="summary">Backend-инженер с <strong>3+ годами коммерческого опыта</strong>, <strong>единственный архитектор</strong> продовой платформы на NestJS/MongoDB, построенной на <strong>гексагональной архитектуре</strong> - доменные сущности без знания о персистентности, узкие read/write-порты вместо монолитного репозитория, и гибридная система доставки событий для eventual consistency между агрегатами. Умею диагностировать продовые инциденты до первопричины и доставлять фикс в реальных условиях (особенности легаси-схем, лимиты сторонних API, хранилища с одним writer'ом). Активно развиваюсь в <strong>Go</strong> для self-hosted API-first сервисов и углубляюсь в <strong>Rust</strong> через pet-проекты. В поиске backend-роли в <strong>ЕС</strong> с поддержкой релокации.</p>
+      <p class="summary">Backend-инженер с <strong>3+ годами коммерческого опыта</strong>, <strong>единственный архитектор</strong> продовой платформы на NestJS/MongoDB, построенной на <strong>чистой архитектуре</strong> - доменные сущности без знания о персистентности, узкие read/write-порты вместо монолитного репозитория, и гибридная система доставки событий для eventual consistency между агрегатами. Умею диагностировать продовые инциденты до первопричины и доставлять фикс в реальных условиях (особенности легаси-схем, лимиты сторонних API, хранилища с одним writer'ом). Активно развиваюсь в <strong>Go</strong> для self-hosted API-first сервисов и углубляюсь в <strong>Rust</strong> через pet-проекты. В поиске backend-роли в <strong>ЕС</strong> с поддержкой релокации.</p>
     </section>
 
     <section>
@@ -329,11 +329,12 @@
           <span class="tag lead">Go</span>
           <span class="tag">SQL</span>
           <span class="tag">Rust</span>
+          <span class="tag">Python</span>
         </dd>
         <dt>Backend</dt>
         <dd class="tags">
           <span class="tag">REST API</span>
-          <span class="tag">Гексагональная архитектура</span>
+          <span class="tag">Чистая архитектура</span>
           <span class="tag">DDD</span>
           <span class="tag">Domain events</span>
           <span class="tag">Event sourcing / outbox</span>
@@ -341,6 +342,7 @@
           <span class="tag">BullMQ / Redis</span>
           <span class="tag">Playwright/CDP-автоматизация</span>
           <span class="tag">WebSockets</span>
+          <span class="tag">FastAPI</span>
         </dd>
         <dt>Frontend</dt>
         <dd class="tags">
@@ -380,7 +382,7 @@
 
         <div class="job-block">
           <h4 class="job-block-title">Платформа для link-building / мониторинга бэклинков <span class="block-stack">(NestJS + MongoDB, pnpm-монорепозиторий)</span> - <span class="block-role">единственный архитектор и основной автор</span></h4>
-          <p class="bullet">Спроектировал <strong>гексагональную архитектуру</strong> с нуля: доменные сущности без знания о персистентности, инварианты закреплены в конструкторах и покрыты юнит-тестами без базы данных, плюс узкие read/write-порты на домен вместо одного толстого репозитория - дашборды и отчёты получают денормализованные, query-оптимизированные данные, не затрагивая write-side инварианты.</p>
+          <p class="bullet">Спроектировал <strong>чистую архитектуру</strong> с нуля: доменные сущности без знания о персистентности, инварианты закреплены в конструкторах и покрыты юнит-тестами без базы данных, плюс узкие read/write-порты на домен вместо одного толстого репозитория - дашборды и отчёты получают денормализованные, query-оптимизированные данные, не затрагивая write-side инварианты.</p>
           <p class="bullet">Построил <strong>гибридную систему доставки событий</strong> (change-stream watch + polling fallback с lease-based захватом) для eventual consistency между агрегатами, сохраняя каждое событие как outbox для воспроизведения инцидента из журнала событий, а не восстановления по логам.</p>
           <p class="bullet">Диагностировал регрессию bulk-записи (40с на ~1150 строк) как <strong>отсутствующий индекс</strong>, а не архитектурное узкое место - до того как команда согласилась на многодневный рефакторинг с разделением очередей; реальный фикс сократил время записи до &lt;1с.</p>
           <p class="bullet">Переработал bulk-запись скрейпинга на 30 тыс. строк, которая молча зависала на 7-21 минуту без ретраев, в <strong>чанкованные идемпотентные upsert-батчи</strong> с таймаутами на чанк и ретраем на уровне очереди.</p>
@@ -402,13 +404,15 @@
           <p class="bullet">Адаптировал существующий <strong>undo/redo-движок</strong> под второй домен данных через generic adapter-интерфейс, не трогая ядро движка - включая обработку TTL soft-delete edge case, который иначе мог тихо ломать восстановление.</p>
         </div>
 
+        <p class="bullet">Построил <strong>прослойку синхронизации на Python/FastAPI</strong>, которая сверяла внутреннюю базу клиентов с мониторами в Uptime Kuma и создавала, обновляла или удаляла мониторы по дифу - каждый с нужным прокси, каналами уведомлений и проверками под конкретного клиента, заменив ручное ведение мониторов.</p>
+
         <p class="job-note">Также поддерживал легаси-инструмент на Laravel (PHP), мигрировал операторскую панель с server-rendered HTML на Vite + React SPA, докеризировал сервисы и вёл Bitbucket Pipelines CI/CD по всему монорепозиторию.</p>
       </div>
 
       <div class="job">
         <div class="job-head">
-          <h3 class="job-title">Разработчик ПО (IT), <span class="company">Волгоградский государственный технический университет</span></h3>
-          <span class="job-meta">2020 - 2023</span>
+          <h3 class="job-title">Разработчик ПО (IT), <span class="company">Волгоградский государственный архитектурно-строительный университет</span></h3>
+          <span class="job-meta">Август 2020 - Январь 2024</span>
         </div>
         <p class="job-sub">Волгоград, Россия</p>
         <p class="bullet">Поддерживал <strong>платформу дистанционного обучения</strong> университета для студентов и сотрудников.</p>
@@ -445,17 +449,17 @@
           <h2 class="eyebrow">Образование</h2>
           <div class="item">
             <div class="deg">Магистратура - Информационные системы и технологии (09.04.02)</div>
-            <div class="deg-sub">Волгоградский государственный технический университет · 2023-2026</div>
+            <div class="deg-sub">Волгоградский государственный архитектурно-строительный университет · 2023-2026</div>
           </div>
           <div class="item">
             <div class="deg">Бакалавриат - Информационные системы и технологии (09.03.02)</div>
-            <div class="deg-sub">Волгоградский государственный технический университет · 2019-2023</div>
+            <div class="deg-sub">Волгоградский государственный архитектурно-строительный университет · 2019-2023</div>
           </div>
         </div>
         <div>
           <h2 class="eyebrow">Языки</h2>
           <div class="lang-row"><span class="lang-name">Русский</span><span class="lang-lvl">родной</span></div>
-          <div class="lang-row"><span class="lang-name">Английский</span><span class="lang-lvl">Intermediate</span></div>
+          <div class="lang-row"><span class="lang-name">Английский</span><span class="lang-lvl">A2 · Элементарный</span></div>
         </div>
       </div>
     </section>
