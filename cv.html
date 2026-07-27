@@ -404,7 +404,10 @@
           <p class="bullet">Adapted an existing <strong>undo/redo engine</strong> to a second data domain via a generic adapter interface without touching the engine's core, including a TTL soft-delete edge case that could otherwise silently corrupt restores.</p>
         </div>
 
-        <p class="bullet">Built a <strong>Python/FastAPI sync layer</strong> that diffed the internal client database against Uptime Kuma's monitor set and created, updated, or deleted monitors to match - each one provisioned with the right proxy, notification channels, and checks per client, replacing manual monitor upkeep.</p>
+        <div class="job-block">
+          <h4 class="job-block-title">Monitoring infrastructure <span class="block-stack">(Python + FastAPI)</span></h4>
+          <p class="bullet">Built a sync layer that diffed the internal client database against Uptime Kuma's monitor set and created, updated, or deleted monitors to match - each one provisioned with the right proxy, notification channels, and checks per client, replacing manual monitor upkeep.</p>
+        </div>
 
         <p class="job-note">Also maintained a legacy Laravel (PHP) tool, migrated the operator dashboard from server-rendered HTML to a Vite + React SPA, dockerised services, and ran Bitbucket Pipelines CI/CD across the monorepo.</p>
       </div>
