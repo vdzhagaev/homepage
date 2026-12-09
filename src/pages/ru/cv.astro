@@ -17,7 +17,7 @@ const j = (slug: string) => `/ru/cases/${slug}/`;
   <article class="wrap cv">
     <header class="cv-head">
       <h1>Вячеслав Джагаев</h1>
-      <p class="cv-role">Backend / Full-Stack инженер · NestJS / TypeScript · Углубляюсь в Go</p>
+      <p class="cv-role">Backend / Full-Stack инженер · TypeScript / Node.js, Go, Python</p>
       <ul class="cv-contact">
         <li>Волгоград, Россия</li>
         <li>Предпочитаю удалёнку · готов к переезду в другую страну (не сразу)</li>
@@ -32,9 +32,9 @@ const j = (slug: string) => `/ru/cases/${slug}/`;
     <section aria-labelledby="summary">
       <h2 class="section-title" id="summary">Кратко</h2>
       <p class="summary">
-        Backend-инженер, <strong>почти 4 года</strong> коммерческого опыта; с 2025 года <strong>архитектор и основной автор</strong>
-        продовой платформы на NestJS/MongoDB с чистой архитектурой. Углубляюсь в <strong>Go</strong>. Предпочитаю удалёнку ·
-        готов к переезду в другую страну (не сразу).
+        Backend-инженер, <strong>почти 4 года</strong> коммерческого опыта. Последний проект целиком мой: платформа сверки данных
+        <strong>от прототипа до прода за 7 недель</strong>, тяжёлые экраны 24–36 с → ~1 с. С 2025 года <strong>архитектор и основной автор</strong>
+        внутренней платформы на NestJS/MongoDB. Язык под задачу: TypeScript/Node.js, в проде также Go. Предпочитаю удалёнку.
       </p>
     </section>
 
@@ -90,6 +90,17 @@ const j = (slug: string) => `/ru/cases/${slug}/`;
         </div>
 
         <div class="block">
+          <h4>Платформа сверки данных <span class="note">NestJS · Angular · Postgres · Go · проект целиком мой</span></h4>
+          <ul class="bullets">
+            <li><strong>Довёл</strong> систему от прототипа до прода за 7 недель; правки во внешнюю систему уходят только после одобрения человеком.</li>
+            <li><strong>Ускорил</strong> тяжёлые экраны на проде с 24–36 с до ~1 с: мемоизация оценки, точечная инвалидация. <a href={j('read-path-performance')}>Кейс -&gt;</a></li>
+            <li><strong>Спроектировал</strong> запись с неизвестным исходом: статус «проверяем» и сверка вместо дублей. <a href={j('unknown-outcome-writes')}>Кейс -&gt;</a></li>
+            <li><strong>Запустил</strong> шлюз на Go с точным лимитером квот на скользящих окнах; загрузка реестра 72 → ~8 с. <a href={j('quota-limiter-phased-windows')}>Кейс -&gt;</a></li>
+            <li><strong>Подключил</strong> LLM-ассистента через MCP поверх своего API: готовит правки, утверждает человек. <a href={j('ai-boundary-mcp')}>Кейс -&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="block">
           <h4>Внутренняя платформа данных <span class="note">NestJS · MongoDB · архитектор и основной автор с 2025</span></h4>
           <ul class="bullets">
             <li><strong>Спроектировал</strong> чистую архитектуру: доменные сущности без персистентности, узкие read/write-порты.</li>
@@ -97,14 +108,6 @@ const j = (slug: string) => `/ru/cases/${slug}/`;
             <li><strong>Нашёл</strong> причину 40-секундного сохранения ~1150 строк — индекс не создавался на проде; добавил его вместо рефакторинга.</li>
             <li><strong>Переделал</strong> запись 30 тыс. строк: зависание 7–21 мин → идемпотентные батчи, время ограничено.</li>
             <li><strong>Заменил</strong> AI-извлечение декларативными правилами с тестами на шаблон. <a href={j('declared-rules-over-ai')}>Кейс -&gt;</a></li>
-          </ul>
-        </div>
-
-        <div class="block">
-          <h4>Шлюз к внешнему API <span class="note">Go · дизайн и реализация</span></h4>
-          <ul class="bullets">
-            <li><strong>Запустил</strong> шлюз на Go с точным лимитером квот на скользящих окнах и приоритетами. <a href={j('quota-limiter-phased-windows')}>Кейс -&gt;</a></li>
-            <li><strong>Добавил</strong> журнал записей для неизвестного исхода; загрузка реестра 72 → ~8 с.</li>
           </ul>
         </div>
 

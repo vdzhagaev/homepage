@@ -21,7 +21,7 @@ export const t = {
   en: {
     name: 'Vyacheslav Dzhagaev',
     short: 'v.dzhagaev',
-    role: 'Backend / Full-Stack Engineer · NestJS / TypeScript · Growing in Go',
+    role: 'Backend / Full-Stack Engineer · TypeScript / Node.js, Go, Python',
     meta: 'Volgograd, Russia · Remote preferred · open to relocating abroad (not immediately)',
     tagline: 'I like figuring out why a system behaves the way it does — and I write down why I chose one way over another.',
     nav: { cases: 'Cases', projects: 'Projects', cv: 'CV', now: 'Now', github: 'GitHub' },
@@ -107,7 +107,7 @@ export const t = {
   ru: {
     name: 'Вячеслав Джагаев',
     short: 'v.dzhagaev',
-    role: 'Backend / Full-Stack инженер · NestJS / TypeScript · Углубляюсь в Go',
+    role: 'Backend / Full-Stack инженер · TypeScript / Node.js, Go, Python',
     meta: 'Волгоград, Россия · Предпочитаю удалёнку · готов к переезду в другую страну (не сразу)',
     tagline: 'Люблю разбираться, почему система ведёт себя именно так, — и записываю, почему решил так, а не иначе.',
     nav: { cases: 'Кейсы', projects: 'Проекты', cv: 'CV', now: 'Сейчас', github: 'GitHub' },

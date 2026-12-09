@@ -17,7 +17,7 @@ const j = (slug: string) => `/cases/${slug}/`;
   <article class="wrap cv">
     <header class="cv-head">
       <h1>Vyacheslav Dzhagaev</h1>
-      <p class="cv-role">Backend / Full-Stack Engineer · NestJS / TypeScript · Growing in Go</p>
+      <p class="cv-role">Backend / Full-Stack Engineer · TypeScript / Node.js, Go, Python</p>
       <ul class="cv-contact">
         <li>Volgograd, Russia</li>
         <li>Remote preferred · open to relocating abroad (not immediately)</li>
@@ -32,9 +32,9 @@ const j = (slug: string) => `/cases/${slug}/`;
     <section aria-labelledby="summary">
       <h2 class="section-title" id="summary">Summary</h2>
       <p class="summary">
-        Backend engineer, <strong>almost 4 years</strong> commercial; since 2025 <strong>architect and primary author</strong> of a
-        production NestJS/MongoDB platform on clean architecture. Growing in <strong>Go</strong>. Remote preferred · open to
-        relocating abroad (not immediately).
+        Backend engineer, <strong>almost 4 years</strong> commercial. My latest project is entirely mine: a data-consistency platform
+        <strong>from prototype to production in 7 weeks</strong>, heavy screens 24–36 s → ~1 s. Since 2025 <strong>architect and primary author</strong>
+        of an internal NestJS/MongoDB platform. Language follows the task: TypeScript/Node.js, Go in production too. Remote preferred.
       </p>
     </section>
 
@@ -90,6 +90,17 @@ const j = (slug: string) => `/cases/${slug}/`;
         </div>
 
         <div class="block">
+          <h4>Data-consistency platform <span class="note">NestJS · Angular · Postgres · Go · entirely mine</span></h4>
+          <ul class="bullets">
+            <li><strong>Took</strong> the system from prototype to production in 7 weeks; edits reach the external system only after a person approves them.</li>
+            <li><strong>Cut</strong> heavy production screens from 24–36 s to ~1 s: memoised evaluation, scoped invalidation. <a href={j('read-path-performance')}>Case -&gt;</a></li>
+            <li><strong>Designed</strong> writes with unknown outcomes: a "checking" status and reconciliation instead of duplicates. <a href={j('unknown-outcome-writes')}>Case -&gt;</a></li>
+            <li><strong>Launched</strong> a Go gateway with an exact sliding-window quota limiter; registry load 72 s → ~8 s. <a href={j('quota-limiter-phased-windows')}>Case -&gt;</a></li>
+            <li><strong>Connected</strong> an LLM assistant via MCP on top of our own API: it prepares edits, a person approves. <a href={j('ai-boundary-mcp')}>Case -&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="block">
           <h4>Internal data platform <span class="note">NestJS · MongoDB · architect and primary author since 2025</span></h4>
           <ul class="bullets">
             <li><strong>Designed</strong> clean architecture: persistence-free domain entities, narrow read/write ports per domain.</li>
@@ -97,14 +108,6 @@ const j = (slug: string) => `/cases/${slug}/`;
             <li><strong>Traced</strong> a 40 s save of ~1,150 rows to a missing production index; added it instead of a multi-day refactor.</li>
             <li><strong>Reworked</strong> a 30K-row bulk write: 7–21 min hang → chunked idempotent upserts, bounded runtime.</li>
             <li><strong>Replaced</strong> AI extraction with declared, tested rules per page template. <a href={j('declared-rules-over-ai')}>Case -&gt;</a></li>
-          </ul>
-        </div>
-
-        <div class="block">
-          <h4>API gateway <span class="note">Go · design and implementation</span></h4>
-          <ul class="bullets">
-            <li><strong>Launched</strong> a Go gateway with an exact sliding-window quota limiter and client priorities. <a href={j('quota-limiter-phased-windows')}>Case -&gt;</a></li>
-            <li><strong>Added</strong> a write journal for unknown outcomes; cut registry load 72 s → ~8 s.</li>
           </ul>
         </div>
 
