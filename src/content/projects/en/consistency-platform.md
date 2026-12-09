@@ -2,7 +2,7 @@
 title: Data-consistency platform
 short: Records on an external platform are checked against the source of truth; edits go out only after a person approves them.
 period: 2026-10 — 2026-12
-role: Architecture and development (with AI agents), production
+role: Architecture, development, production
 stack:
 - NestJS
 - Fastify

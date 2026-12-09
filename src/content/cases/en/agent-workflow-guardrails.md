@@ -27,7 +27,7 @@ related:
 ---
 
 ## Context
-- I took the system from prototype to production in seven weeks. The code was written by several AI agent sessions in parallel, each in its own worktree.
+- I took the system from prototype to production in seven weeks. To make it, I optimised the work with AI agents: several sessions in parallel, each in its own worktree.
 - I set the tasks, define the business rules and the architecture, review, investigate production issues and own the result.
 
 ## Constraint

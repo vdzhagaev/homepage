@@ -25,7 +25,7 @@ related:
 
 ## Context
 - The service publishes approved edits to an external API through a gateway with quotas: field edits, posts, photos, replies.
-- AI agents wrote the code; the write rules and the review were mine.
+- I sped up the implementation with AI agents; the write rules, the decisions and the review were mine.
 
 ## Constraint
 - A write to the external API is not idempotent: repeating a post or a photo creates a duplicate.
