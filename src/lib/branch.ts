@@ -98,9 +98,14 @@ export function oneLine(md: string, max = 96): string {
   const text = strip(md).trim();
   if (text.length <= max) return text;
   // Clause breaks, in order of preference; never inside the first few words.
-  for (const re of [/\.\s/, /;\s/, /\s—\s/, /,\s/]) {
-    const m = re.exec(text.slice(24));
-    if (m && m.index + 24 <= max) return text.slice(0, m.index + 24).replace(/[.;:,]$/, '');
+  // A comma right before a subordinate clause ("выяснилось, что …") would leave half a thought.
+  const SUB = /^(?:что|чтобы|который|которая|которое|которые|где|когда|если|потому|пока|that|which|who|where|when|if|because|so)(?=[\s,.;:]|$)/iu;
+  for (const re of [/\.\s/g, /;\s/g, /\s—\s/g, /,\s/g]) {
+    re.lastIndex = 24;
+    for (let m = re.exec(text); m && m.index <= max; m = re.exec(text)) {
+      if (re.source === ',\\s' && SUB.test(text.slice(m.index + m[0].length))) continue;
+      return text.slice(0, m.index).replace(/[.;:,]$/, '');
+    }
   }
   return text;
 }
