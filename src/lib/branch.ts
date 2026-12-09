@@ -98,7 +98,7 @@ export function oneLine(md: string, max = 96): string {
   const text = strip(md).trim();
   if (text.length <= max) return text;
   // Clause breaks, in order of preference; never inside the first few words.
-  for (const re of [/\.\s/, /;\s/, /\s—\s/, /:\s/, /,\s/]) {
+  for (const re of [/\.\s/, /;\s/, /\s—\s/, /,\s/]) {
     const m = re.exec(text.slice(24));
     if (m && m.index + 24 <= max) return text.slice(0, m.index + 24).replace(/[.;:,]$/, '');
   }
@@ -140,6 +140,13 @@ export function buildBranch(entry: CaseEntry, lang: Lang): BranchNode[] {
   simple('context', need('context'));
   simple('constraint', need('constraint'));
 
+  const start = (s: string) => s.match(/\d{4}-\d{2}/)?.[0] ?? '';
+  const caseStart = start(d.period);
+  const commit = (e: (typeof d.timeline)[number], i: number): BranchNode => ({ id: `log-${e.id ?? i + 1}`, kind: 'commit', key: e.date, line: e.title, body: [], commit: i });
+  const early = d.timeline.map((e, i) => [e, i] as const).filter(([e]) => caseStart && start(e.date) < caseStart);
+  const late = d.timeline.map((e, i) => [e, i] as const).filter(([e]) => !(caseStart && start(e.date) < caseStart));
+  early.forEach(([e, i]) => nodes.push(commit(e, i)));
+
   const options = need('options');
   for (const i of [...d.chosen, ...d.reverted]) {
     if (i > options.length) throw new Error(`Case ${entry.id}: option ${i} does not exist (${options.length} options)`);
@@ -151,7 +158,7 @@ export function buildBranch(entry: CaseEntry, lang: Lang): BranchNode[] {
     const node: BranchNode = {
       id: `option-${n}`,
       kind: 'option',
-      key: String.fromCharCode(97 + i),
+      key: '',
       line: o.label,
       body: [o.rest],
       state,
@@ -160,7 +167,9 @@ export function buildBranch(entry: CaseEntry, lang: Lang): BranchNode[] {
     return node;
   });
   // Dead ends first, then the taken path, so the main rail runs straight through the chosen option(s).
-  nodes.push(...opts.filter((o) => o.state !== 'chosen'), ...opts.filter((o) => o.state === 'chosen'));
+  const ordered = [...opts.filter((o) => o.state !== 'chosen'), ...opts.filter((o) => o.state === 'chosen')];
+  ordered.forEach((o, i) => (o.key = String.fromCharCode(97 + i)));
+  nodes.push(...ordered);
 
   const decision = need('decision');
   const costIdx = decision.findIndex((l) => COST.test(l));
@@ -172,9 +181,7 @@ export function buildBranch(entry: CaseEntry, lang: Lang): BranchNode[] {
     nodes.push({ id: 'cost', kind: 'cost', key: K.cost, line: oneLine(cap), body: oneLine(cap) === strip(cap).trim() ? [] : [cap] });
   }
 
-  d.timeline.forEach((e, i) => {
-    nodes.push({ id: `log-${e.id ?? i + 1}`, kind: 'commit', key: e.date, line: e.title, body: [], commit: i });
-  });
+  late.forEach(([e, i]) => nodes.push(commit(e, i)));
 
   if (sec.get('then')?.length) simple('then', sec.get('then')!);
   simple('result', need('result'));
