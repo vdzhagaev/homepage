@@ -299,6 +299,7 @@ const copy = {
   /* ---- 3. selected cases: log-entry blocks ---- */
   .entries {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s4);
     margin: 0;
     padding: 0;
@@ -316,8 +317,13 @@ const copy = {
     }
   }
 
+  .entry {
+    min-width: 0;
+  }
+
   .entry a {
     display: flex;
+    min-width: 0;
     flex-direction: column;
     gap: var(--s3);
     height: 100%;
