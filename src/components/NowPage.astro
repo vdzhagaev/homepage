@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import { type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  en: {
+    title: "What I'm doing now",
+    description: 'What Vyacheslav Dzhagaev is focused on right now.',
+    updated: 'Updated 2026-12',
+    lines: [
+      'Building <strong>ClerkBot</strong> — a Go Telegram bot for notes, reminders and shopping lists.',
+      'Looking for a backend role.',
+    ],
+  },
+  ru: {
+    title: 'Чем я занят сейчас',
+    description: 'Чем сейчас занят Вячеслав Джагаев.',
+    updated: 'Обновлено 2026-12',
+    lines: [
+      'Пишу <strong>ClerkBot</strong> — Telegram-бота на Go для заметок, напоминаний и списков покупок.',
+      'Ищу backend-роль.',
+    ],
+  },
+}[lang];
+---
+
+<Base lang={lang} title={copy.title} description={copy.description} path="/now/" current="now">
+  <div class="wrap">
+    <h1>{copy.title}</h1>
+    <p class="updated"><time datetime="2026-12">{copy.updated}</time></p>
+    <ul class="prose now">
+      {copy.lines.map((line) => <li set:html={line} />)}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  }
+
+  .updated {
+    margin: 0.75rem 0 2rem;
+    color: var(--gold);
+    font-size: 0.8125rem;
+  }
+
+  .now {
+    margin: 0 0 2rem;
+    padding-left: 1.25rem;
+  }
+
+  .now li {
+    margin-bottom: 0.6em;
+  }
+
+  .now li::marker {
+    color: var(--gold);
+  }
+</style>

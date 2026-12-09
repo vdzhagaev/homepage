@@ -1,0 +1,572 @@
+---
+// Decision log rendered as a simple commit graph.
+// - Each entry is a <details> (collapsed to one line, works without JS).
+// - An entry badged `reversed` leaves the main line on a side branch; if its
+//   `see` points to a later entry, that entry merges the branch back.
+// - Filter chips and "expand all" are progressive enhancement (see script).
+import type { Badge, CaseEntry } from '../lib/cases';
+import { BADGES, badgeClass, entryId, primaryBadge as primary } from '../lib/cases';
+import { ascii, inline } from '../lib/inline';
+import { t, type Lang } from '../i18n';
+
+type Item = CaseEntry['data']['timeline'][number];
+
+interface Props {
+  lang: Lang;
+  entries: Item[];
+  draft?: boolean;
+  /** Section heading; defaults to "Decision log". */
+  title?: string;
+}
+
+const { lang, entries, draft = false, title } = Astro.props;
+const s = t[lang];
+
+const idIndex = new Map(entries.map((e, i) => [e.id, i]));
+
+// Lane bookkeeping. A `reversed` entry sits on a side branch (lane 2). If its
+// `see` points to a later entry, the branch runs down to that entry and merges
+// back into the main line there; otherwise it just forks off and ends.
+const n = entries.length;
+const onBranch = entries.map((e) => e.badges.includes('reversed'));
+const incoming = Array<boolean>(n).fill(false); // lane 2 enters this row from above
+const outgoing = Array<boolean>(n).fill(false); // lane 2 leaves this row downwards
+const mergeAt = Array<boolean>(n).fill(false);
+entries.forEach((e, i) => {
+  if (!onBranch[i]) return;
+  const j = e.see !== undefined ? idIndex.get(e.see) : undefined;
+  if (j === undefined || j <= i) return;
+  for (let k = i; k < j; k++) outgoing[k] = true;
+  for (let k = i + 1; k <= j; k++) incoming[k] = true;
+  mergeAt[j] = true;
+});
+const rail = entries.map((_, i) => ({
+  fork: onBranch[i] && !incoming[i],
+  top: incoming[i] && (onBranch[i] || outgoing[i]),
+  bottom: outgoing[i],
+  merge: mergeAt[i] && !onBranch[i],
+}));
+
+/** At most two badges in the collapsed row, most telling first. */
+const ORDER: Badge[] = ['new problem', 'fixed', 'reversed', 'open'];
+const shown = (bs: Badge[]) => ORDER.filter((b) => bs.includes(b)).slice(0, 2);
+
+const used = BADGES.filter((b) => entries.some((e) => e.badges.includes(b)));
+---
+
+<section class="graph" aria-labelledby="decision-log" data-graph>
+  <h2 class="section-title" id="decision-log">{title ?? s.log}</h2>
+  <div class="controls" data-controls hidden>
+    <div class="filters" role="group" aria-label={s.filterLabel}>
+      <button type="button" data-filter="all" aria-pressed="true">{s.filterAll}</button>
+      {
+        used.map((b) => (
+          <button type="button" data-filter={badgeClass(b)} aria-pressed="false">
+            {s.badges[b]}
+          </button>
+        ))
+      }
+    </div>
+    <button type="button" class="expand" data-expand data-label-expand={s.expandAll} data-label-collapse={s.collapseAll}>
+      {s.expandAll}
+    </button>
+  </div>
+  {draft && <p class="draft">{s.logDraft}</p>}
+
+  <ol class="commits">
+    {
+      entries.map((e, i) => {
+        const see = e.see !== undefined ? idIndex.get(e.see) : undefined;
+        const extra = e.badges.length - shown(e.badges).length;
+        return (
+          <li
+            id={entryId(e, i)}
+            class:list={['commit', `node-${primary(e.badges)}`, { 'on-branch': onBranch[i] }]}
+            data-badges={e.badges.map(badgeClass).join(' ')}
+          >
+            <span class="rail" aria-hidden="true">
+              {rail[i]!.fork && <span class="fork" />}
+              {rail[i]!.top && <span class="ln-top" />}
+              {rail[i]!.bottom && <span class="ln-bot" />}
+              {rail[i]!.merge && <span class="merge" />}
+              <span class="node" />
+            </span>
+            <details>
+              <summary>
+                <time>{ascii(e.date)}</time>
+                <span class="title">{e.title}</span>
+                {e.badges.length > 0 && (
+                  <span class="badges">
+                    {shown(e.badges).map((b) => (
+                      <span class={`badge b-${badgeClass(b)}`}>{s.badges[b]}</span>
+                    ))}
+                    {extra > 0 && <span class="badge more">+{extra}</span>}
+                  </span>
+                )}
+              </summary>
+              <dl>
+                <div>
+                  <dt>{s.logDecided}</dt>
+                  <dd>{e.decided.map((l) => <span set:html={inline(l)} />)}</dd>
+                </div>
+                {e.why && (
+                  <div>
+                    <dt>{s.logWhy}</dt>
+                    <dd>{e.why.map((l) => <span set:html={inline(l)} />)}</dd>
+                  </div>
+                )}
+                {e.rejected && (
+                  <div class="rej">
+                    <dt>{s.logRejected}</dt>
+                    <dd set:html={inline(e.rejected)} />
+                  </div>
+                )}
+                {(e.ledTo || see !== undefined) && (
+                  <div>
+                    <dt>{s.logLedTo}</dt>
+                    <dd>
+                      {e.ledTo?.map((l) => <span set:html={inline(l)} />)}
+                      {see !== undefined && (
+                        <a class="see" href={`#${entryId(entries[see]!, see)}`}>
+                          -&gt; {s.logSee} {ascii(entries[see]!.date)} · {ascii(entries[see]!.title)}
+                        </a>
+                      )}
+                    </dd>
+                  </div>
+                )}
+              </dl>
+            </details>
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<script>
+  const init = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    for (const graph of document.querySelectorAll<HTMLElement>('[data-graph]')) {
+      if (graph.dataset.ready) continue;
+      graph.dataset.ready = '1';
+      const controls = graph.querySelector<HTMLElement>('[data-controls]');
+      const commits = [...graph.querySelectorAll<HTMLLIElement>('.commit')];
+      const details = commits.map((c) => c.querySelector('details')!);
+      const filterButtons = [...graph.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+      const expand = graph.querySelector<HTMLButtonElement>('[data-expand]');
+      if (controls) controls.hidden = false;
+
+      const applyFilter = (f: string) => {
+        for (const b of filterButtons) b.setAttribute('aria-pressed', String(b.dataset.filter === f));
+        for (const c of commits) {
+          const badges = (c.dataset.badges ?? '').split(' ');
+          c.hidden = f !== 'all' && !badges.includes(f);
+        }
+        graph.classList.toggle('filtered', f !== 'all');
+      };
+      for (const b of filterButtons) b.addEventListener('click', () => applyFilter(b.dataset.filter ?? 'all'));
+
+      const syncExpand = () => {
+        if (!expand) return;
+        const allOpen = details.every((d) => d.open);
+        expand.textContent = allOpen ? expand.dataset.labelCollapse! : expand.dataset.labelExpand!;
+        expand.setAttribute('aria-pressed', String(allOpen));
+      };
+      expand?.addEventListener('click', () => {
+        const open = !details.every((d) => d.open);
+        for (const d of details) d.open = open;
+        syncExpand();
+      });
+      for (const d of details) d.addEventListener('toggle', syncExpand);
+
+      // Opening one entry by hand briefly "checks out" its node: it fills and the date reads HEAD -> ….
+      for (const c of commits) {
+        const summary = c.querySelector('summary');
+        summary?.addEventListener('click', () => {
+          if (c.querySelector('details')!.open) return;
+          for (const o of commits) o.classList.remove('checkout');
+          c.classList.add('checkout');
+          window.setTimeout(() => c.classList.remove('checkout'), reduce ? 0 : 1400);
+        });
+      }
+
+      const openFromHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        if (!id) return;
+        const target = document.getElementById(id);
+        if (!target || !graph.contains(target) || !target.classList.contains('commit')) return;
+        if (target.hidden) applyFilter('all');
+        const d = target.querySelector('details');
+        if (d) d.open = true;
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      };
+      // Shareable state: ?filter=fixed and ?expand=all
+      const params = new URLSearchParams(location.search);
+      const f = params.get('filter');
+      if (f && filterButtons.some((b) => b.dataset.filter === f)) applyFilter(f);
+      if (params.get('expand') === 'all') {
+        for (const d of details) d.open = true;
+        syncExpand();
+      }
+
+      window.addEventListener('hashchange', openFromHash);
+      openFromHash();
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  /* Checkout flash (see script): the node fills, the date gets a HEAD -> pointer. */
+  .commit.checkout .node {
+    background: var(--gold-bright);
+    box-shadow: 0 0 0 2px var(--gold-bright);
+  }
+
+  .commit.checkout time::before {
+    content: 'HEAD -> ';
+    color: var(--blood-text);
+  }
+
+  .graph {
+    --lane1: 0.75rem;
+    --lane2: 2.1rem;
+    --node-y: 1.3rem;
+    --rail: 2.9rem;
+    --branch: var(--text-muted);
+    margin-top: var(--s7);
+  }
+
+  .graph > .section-title {
+    margin-bottom: var(--s3);
+  }
+
+  /* Controls stay at the top of the log while it scrolls (desktop). */
+  .controls:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s4);
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--s4);
+    padding-block: var(--s3);
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  @media (min-width: 64rem) {
+    .controls:not([hidden]) {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+
+  button {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    padding: var(--s1) var(--s3);
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    color: var(--text-bright);
+    border-color: var(--text-muted);
+  }
+
+  button[aria-pressed='true'] {
+    color: var(--text-bright);
+    background: var(--surface-raised);
+    border-color: var(--text-muted);
+  }
+
+  .expand {
+    border-radius: 2px;
+  }
+
+  .draft {
+    max-width: var(--measure);
+    margin: 0 0 var(--s4);
+    padding: var(--s2) var(--s3);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+  }
+
+  .commits {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .commit {
+    position: relative;
+    padding-left: var(--rail);
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* ---- rail: main line, side branch and node ---- */
+  .rail {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+  }
+
+  .rail::before {
+    content: '';
+    position: absolute;
+    left: var(--lane1);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-strong);
+  }
+
+  .commit:first-child .rail::before {
+    top: var(--node-y);
+  }
+
+  .commit:last-child .rail::before {
+    bottom: auto;
+    height: var(--node-y);
+  }
+
+  .graph.filtered .rail > span:not(.node) {
+    display: none;
+  }
+
+  .graph.filtered .rail::before {
+    background: repeating-linear-gradient(var(--border-strong) 0 4px, transparent 4px 8px);
+  }
+
+  .rail > span {
+    position: absolute;
+  }
+
+  .ln-top,
+  .ln-bot {
+    left: var(--lane2);
+    border-left: 2px dashed var(--branch);
+  }
+
+  .ln-top {
+    top: 0;
+    height: var(--node-y);
+  }
+
+  .ln-bot {
+    top: var(--node-y);
+    bottom: 0;
+  }
+
+  /* fork: leaves the main line at the top of the row and curves into lane 2 */
+  .fork {
+    left: var(--lane1);
+    top: 0;
+    width: calc(var(--lane2) - var(--lane1) + 2px);
+    height: var(--node-y);
+    border-top: 2px dashed var(--branch);
+    border-right: 2px dashed var(--branch);
+    border-top-right-radius: 0.6rem;
+  }
+
+  /* merge: comes down lane 2 and curves back into the main line at the node */
+  .merge {
+    left: var(--lane1);
+    top: 0;
+    width: calc(var(--lane2) - var(--lane1) + 2px);
+    height: var(--node-y);
+    border-right: 2px dashed var(--branch);
+    border-bottom: 2px dashed var(--branch);
+    border-bottom-right-radius: 0.6rem;
+  }
+
+  .node {
+    left: calc(var(--lane1) + 1px);
+    top: var(--node-y);
+    z-index: 1;
+    width: 0.8rem;
+    height: 0.8rem;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--text-muted);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--text-muted);
+  }
+
+  .node-fixed .node {
+    background: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  .node-new-problem .node {
+    background: var(--blood-text);
+    box-shadow: 0 0 0 1px var(--blood-text);
+  }
+
+  .node-open .node {
+    background: var(--bg);
+    box-shadow: 0 0 0 1.5px var(--text-muted);
+  }
+
+  .on-branch .node {
+    left: calc(var(--lane2) + 1px);
+  }
+
+  .on-branch.node-reversed .node,
+  .on-branch.node-plain .node {
+    background: var(--bg);
+    box-shadow: 0 0 0 2px var(--branch);
+  }
+
+  /* ---- entry ---- */
+  details {
+    padding-bottom: var(--s2);
+  }
+
+  summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s1) var(--s3);
+    padding: var(--s2) var(--s3);
+    border: 1px solid transparent;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    margin-left: auto;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  details[open] > summary::after {
+    content: '−';
+  }
+
+  summary:hover,
+  details[open] > summary {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .commit:target details > summary {
+    border-color: var(--gold-line);
+  }
+
+  time {
+    flex: none;
+    min-width: 7.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+  }
+
+  .title {
+    flex: 1 1 18rem;
+    font-weight: 600;
+    color: var(--text-bright);
+  }
+
+  .badges {
+    display: inline-flex;
+    gap: var(--s1);
+  }
+
+  .badge {
+    padding: 0 var(--s2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  .b-new-problem {
+    color: var(--blood-text);
+    border-color: var(--blood);
+  }
+
+  .b-reversed {
+    border-style: dashed;
+  }
+
+  .b-open {
+    border-style: dotted;
+  }
+
+  .more {
+    border-color: transparent;
+  }
+
+  dl {
+    margin: 0;
+    padding: var(--s4) var(--s3) var(--s3);
+    display: grid;
+    gap: var(--s3);
+    border: 1px solid var(--border);
+    border-top: 0;
+  }
+
+  dl div {
+    display: grid;
+    gap: var(--s1) var(--s4);
+  }
+
+  @media (min-width: 36rem) {
+    dl div {
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+    }
+  }
+
+  dt {
+    padding-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .rej dt {
+    color: var(--blood-text);
+  }
+
+  dd {
+    margin: 0;
+    display: grid;
+    gap: var(--s1);
+    max-width: var(--measure);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  dd :global(strong) {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  .see {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+</style>

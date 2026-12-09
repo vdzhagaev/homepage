@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base lang="en" title="Not found" description="Page not found." path="/">
+  <div class="wrap">
+    <h1>404 — no such entry</h1>
+    <p class="prose">This page does not exist. <a href="/">Home</a> · <a href="/cases/">All cases</a> · <a href="/ru/">На главную</a></p>
+  </div>
+</Base>
+
+<style>
+  h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.5rem, 4.5vw, 2.25rem);
+  }
+</style>

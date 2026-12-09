@@ -1,0 +1,763 @@
+---
+// A case as a decision branch: context -> constraint -> dead-end options (✕) -> the chosen
+// option on the main rail -> decision, cost, the case's own decision log (if any) -> result.
+// Every node is one line; Enter/click expands the full text (a <details>, works without JS).
+// Shareable: ?expand=all and #node-<id> like the commit log.
+import Metric from './Metric.astro';
+import { t, type Lang } from '../i18n';
+import { md, type BranchNode } from '../lib/branch';
+import { badgeClass, primaryBadge, type CaseEntry } from '../lib/cases';
+import { ascii, inline } from '../lib/inline';
+
+type Item = CaseEntry['data']['timeline'][number];
+
+interface Props {
+  lang: Lang;
+  nodes: BranchNode[];
+  timeline: Item[];
+  /** Metrics on the result tag. */
+  headline: string[];
+  /** Everything else that was measured, for the "all measurements" list. */
+  measurements: string[];
+}
+
+const { lang, nodes, timeline, headline, measurements } = Astro.props;
+const s = t[lang];
+const copy = {
+  en: {
+    title: 'Decision branch',
+    hint: 'click a node to expand',
+    chosen: '<- chosen',
+    reverted: 'rolled back',
+    all: 'all measurements',
+    expand: 'expand all',
+    collapse: 'collapse all',
+  },
+  ru: {
+    title: 'Ветка решения',
+    hint: 'нажмите на узел, чтобы раскрыть',
+    chosen: '<- выбрано',
+    reverted: 'откатил',
+    all: 'все измерения',
+    expand: 'развернуть всё',
+    collapse: 'свернуть всё',
+  },
+}[lang];
+
+const lastMain = nodes.findLastIndex((n) => n.kind !== 'retro');
+---
+
+<section class="branch" aria-labelledby="branch-h" data-branch>
+  <div class="bhead">
+    <h2 class="section-title" id="branch-h">{copy.title}</h2>
+    <span class="hint" aria-hidden="true">{copy.hint}</span>
+    <button type="button" class="expand" data-expand data-label-expand={copy.expand} data-label-collapse={copy.collapse} hidden>
+      {copy.expand}
+    </button>
+  </div>
+
+  <ol class="nodes">
+    {
+      nodes.map((n, i) => {
+        const e = n.commit !== undefined ? timeline[n.commit] : undefined;
+        const cls = [
+          'n',
+          `n-${n.kind}`,
+          n.state && `is-${n.state}`,
+          e && `node-${primaryBadge(e.badges)}`,
+          i === 0 && 'first',
+          i === lastMain && 'last-main',
+          i > lastMain && 'tail',
+        ];
+        const expandable = n.body.length > 0 || !!e || n.kind === 'option';
+        const summary = (
+          <>
+            <span class="key">{n.kind === 'commit' ? ascii(n.key) : n.key}</span>
+            <span class="line">
+              {n.kind === 'option' ? <span class="label" set:html={md(n.line)} /> : <span set:html={md(n.line)} />}
+              {n.state === 'rejected' && n.why && <span class="why"> ✕ {n.why}</span>}
+              {n.state === 'rejected' && !n.why && <span class="why"> ✕</span>}
+              {n.state === 'reverted' && <span class="why rev"> ↺ {copy.reverted}</span>}
+              {n.state === 'chosen' && <span class="ch"> {copy.chosen}</span>}
+              {e && e.badges.length > 0 && (
+                <span class="badges">
+                  {e.badges.slice(0, 2).map((b) => (
+                    <span class={`badge b-${badgeClass(b)}`}>{s.badges[b]}</span>
+                  ))}
+                </span>
+              )}
+            </span>
+          </>
+        );
+        return (
+          <li id={`node-${n.id}`} class:list={cls}>
+            <span class="rail" aria-hidden="true">
+              {(n.state === 'rejected' || n.state === 'reverted') && <span class="fork" />}
+              <span class="dot">{n.state === 'rejected' ? '✕' : n.state === 'reverted' ? '↺' : ''}</span>
+            </span>
+            {expandable ? (
+              <details>
+                <summary>{summary}</summary>
+                <div class="body">
+                  {n.body.length > 0 && (
+                    <ul>
+                      {n.body.map((b) => (
+                        <li set:html={md(b)} />
+                      ))}
+                    </ul>
+                  )}
+                  {e && (
+                    <dl>
+                      <div>
+                        <dt>{s.logDecided}</dt>
+                        <dd>{e.decided.map((l) => <span set:html={inline(l)} />)}</dd>
+                      </div>
+                      {e.why && (
+                        <div>
+                          <dt>{s.logWhy}</dt>
+                          <dd>{e.why.map((l) => <span set:html={inline(l)} />)}</dd>
+                        </div>
+                      )}
+                      {e.rejected && (
+                        <div class="rej">
+                          <dt>{s.logRejected}</dt>
+                          <dd set:html={inline(e.rejected)} />
+                        </div>
+                      )}
+                      {e.ledTo && (
+                        <div>
+                          <dt>{s.logLedTo}</dt>
+                          <dd>{e.ledTo.map((l) => <span set:html={inline(l)} />)}</dd>
+                        </div>
+                      )}
+                    </dl>
+                  )}
+                </div>
+              </details>
+            ) : (
+              <div class="row">{summary}</div>
+            )}
+            {n.kind === 'result' && (headline.length > 0 || measurements.length > 0) && (
+              <div class="rtag">
+                {headline.length > 0 && (
+                  <ul class="hl">
+                    {headline.map((m) => (
+                      <li>
+                        <Metric value={m} />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {measurements.length > 0 && (
+                  <details class="meas">
+                    <summary>
+                      {copy.all} ({measurements.length})
+                    </summary>
+                    <ul>
+                      {measurements.map((m) => (
+                        <li>
+                          <Metric value={m} />
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+</section>
+
+<script>
+  const init = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (const branch of document.querySelectorAll<HTMLElement>('[data-branch]')) {
+      if (branch.dataset.ready) continue;
+      branch.dataset.ready = '1';
+      const details = [...branch.querySelectorAll<HTMLDetailsElement>('.n > details')];
+      const expand = branch.querySelector<HTMLButtonElement>('[data-expand]');
+      if (expand) expand.hidden = false;
+      const sync = () => {
+        if (!expand) return;
+        const all = details.every((d) => d.open);
+        expand.textContent = all ? expand.dataset.labelCollapse! : expand.dataset.labelExpand!;
+        expand.setAttribute('aria-pressed', String(all));
+      };
+      expand?.addEventListener('click', () => {
+        const open = !details.every((d) => d.open);
+        for (const d of details) d.open = open;
+        sync();
+      });
+      for (const d of details) d.addEventListener('toggle', sync);
+      if (new URLSearchParams(location.search).get('expand') === 'all') {
+        for (const d of details) d.open = true;
+        sync();
+      }
+      const fromHash = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = id ? document.getElementById(id) : null;
+        if (!target || !branch.contains(target) || !target.classList.contains('n')) return;
+        const d = target.querySelector<HTMLDetailsElement>(':scope > details');
+        if (d) d.open = true;
+        target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+      };
+      window.addEventListener('hashchange', fromHash);
+      fromHash();
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .branch {
+    --lane1: 0.6rem;
+    --lane2: 2rem;
+    --rail: 2.4rem;
+    --node-y: 1.15rem;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    margin-top: var(--s7);
+  }
+
+  .bhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s2) var(--s4);
+    margin-bottom: var(--s4);
+  }
+
+  .bhead .section-title {
+    margin: 0;
+  }
+
+  .hint {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .expand {
+    margin-left: auto;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-bottom: 1px dashed var(--border-strong);
+    cursor: pointer;
+  }
+
+  .expand:hover,
+  .expand:focus-visible {
+    color: var(--text-bright);
+  }
+
+  .nodes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .n {
+    position: relative;
+    padding-left: var(--rail);
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* ---- rail ---- */
+  .rail {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--rail);
+    pointer-events: none;
+  }
+
+  .rail::before {
+    content: '';
+    position: absolute;
+    left: var(--lane1);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--border-strong);
+  }
+
+  .first .rail::before {
+    top: var(--node-y);
+  }
+
+  .last-main .rail::before {
+    bottom: auto;
+    height: var(--node-y);
+  }
+
+  /* After the result the line goes on dashed to the "next time" note. */
+  .last-main:not(:last-child) .rail::after,
+  .tail:not(:last-child) .rail::after {
+    content: '';
+    position: absolute;
+    left: var(--lane1);
+    top: var(--node-y);
+    bottom: 0;
+    border-left: 2px dotted var(--border-strong);
+  }
+
+  .tail .rail::before {
+    background: none;
+    border-left: 2px dotted var(--border-strong);
+    height: var(--node-y);
+    bottom: auto;
+  }
+
+  .dot {
+    position: absolute;
+    left: calc(var(--lane1) + 1px);
+    top: var(--node-y);
+    z-index: 1;
+    width: 0.75rem;
+    height: 0.75rem;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--text-muted);
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 1px var(--text-muted);
+  }
+
+  /* Dead-end options: a stub off the main line, ending in ✕ (rejected) or ↺ (tried, rolled back). */
+  /* Indented, but the text column stays aligned with the main-line rows. */
+  .is-rejected,
+  .is-reverted {
+    --indent: calc(var(--lane2) + 1.1rem - var(--rail));
+    padding-left: calc(var(--rail) + var(--indent));
+  }
+
+  .is-rejected summary,
+  .is-reverted summary {
+    grid-template-columns: calc(6.5rem - var(--indent)) minmax(0, 1fr) auto;
+  }
+
+  .fork {
+    position: absolute;
+    left: var(--lane1);
+    top: var(--node-y);
+    width: calc(var(--lane2) - var(--lane1));
+    border-top: 2px solid var(--border-strong);
+  }
+
+  .is-reverted .fork {
+    border-top-style: dashed;
+  }
+
+  .is-rejected .dot,
+  .is-reverted .dot {
+    left: var(--lane2);
+    display: grid;
+    place-items: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--bg);
+    box-shadow: none;
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--blood-text);
+  }
+
+  .is-reverted .dot {
+    color: var(--text-muted);
+  }
+
+  .is-chosen .dot {
+    width: 0.9rem;
+    height: 0.9rem;
+    background: var(--gold-bright);
+    box-shadow: 0 0 0 1px var(--gold-bright);
+  }
+
+  .n-context .dot,
+  .n-constraint .dot {
+    background: var(--bg);
+    box-shadow: 0 0 0 1.5px var(--text-muted);
+  }
+
+  .node-fixed .dot {
+    background: var(--gold);
+    box-shadow: 0 0 0 1px var(--gold);
+  }
+
+  .node-new-problem .dot {
+    background: var(--blood-text);
+    box-shadow: 0 0 0 1px var(--blood-text);
+  }
+
+  .node-open .dot,
+  .node-reversed .dot {
+    background: var(--bg);
+    box-shadow: 0 0 0 1.5px var(--text-muted);
+  }
+
+  /* Result: a gold diamond, like a release tag. */
+  .n-result .dot {
+    width: 0.85rem;
+    height: 0.85rem;
+    border-radius: 1px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    background: var(--gold-bright);
+    box-shadow: 0 0 0 1px var(--gold-bright);
+  }
+
+  .n-retro .dot {
+    background: var(--bg);
+    box-shadow: 0 0 0 1.5px var(--border-strong);
+  }
+
+  /* ---- row ---- */
+  details {
+    padding-bottom: var(--s1);
+  }
+
+  summary,
+  .row {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 var(--s3);
+    padding: 0.45rem var(--s3);
+    border: 1px solid transparent;
+    transition:
+      background-color 180ms var(--ease),
+      border-color 180ms var(--ease);
+  }
+
+  .row {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+  }
+
+  details[open] > summary::after {
+    content: '−';
+  }
+
+  summary:hover,
+  summary:focus-visible,
+  details[open] > summary {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+
+  .n:target > details > summary {
+    border-color: var(--gold-line);
+  }
+
+  .key {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .n-option .key {
+    text-align: right;
+  }
+
+  .n-option .key::after {
+    content: ')';
+  }
+
+  .line {
+    min-width: 0;
+    color: var(--text);
+  }
+
+  /* Collapsed: at most two lines; the full text is one Enter away. */
+  details:not([open]) > summary .line,
+  .row .line {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .line :global(strong) {
+    color: var(--text-bright);
+    font-weight: 600;
+  }
+
+  .label {
+    color: var(--text-bright);
+    font-weight: 600;
+  }
+
+  .is-rejected .label,
+  .is-reverted .label {
+    color: var(--text);
+    font-weight: 500;
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+    text-decoration-thickness: 1px;
+  }
+
+  .why {
+    color: var(--text-muted);
+    font-size: 0.9375rem;
+  }
+
+  .ch {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  .n-result .line {
+    color: var(--text-bright);
+    font-weight: 600;
+  }
+
+  .n-retro .line,
+  .n-then .line {
+    color: var(--text);
+  }
+
+  .badges {
+    display: inline-flex;
+    gap: var(--s1);
+    margin-left: var(--s2);
+    vertical-align: 0.08em;
+  }
+
+  .badge {
+    padding: 0 var(--s2);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+
+  .b-new-problem {
+    color: var(--blood-text);
+    border-color: var(--blood);
+  }
+
+  .b-reversed {
+    border-style: dashed;
+  }
+
+  .b-open {
+    border-style: dotted;
+  }
+
+  /* ---- expanded ---- */
+  .body {
+    margin: 0 0 var(--s2);
+    padding: var(--s3) var(--s4) var(--s3) calc(6.5rem + var(--s3) + var(--s3));
+    border: 1px solid var(--border);
+    border-top: 0;
+  }
+
+  .body ul {
+    max-width: var(--measure);
+    margin: 0;
+    padding-left: var(--s4);
+  }
+
+  .body li {
+    margin-bottom: var(--s2);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .body li::marker {
+    color: var(--text-muted);
+  }
+
+  .body :global(strong) {
+    color: var(--text-bright);
+    font-weight: 600;
+  }
+
+  dl {
+    margin: 0;
+    display: grid;
+    gap: var(--s3);
+  }
+
+  dl div {
+    display: grid;
+    gap: var(--s1) var(--s4);
+  }
+
+  @media (min-width: 36rem) {
+    dl div {
+      grid-template-columns: 6rem minmax(0, 1fr);
+    }
+  }
+
+  dt {
+    padding-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .rej dt {
+    color: var(--blood-text);
+  }
+
+  dd {
+    margin: 0;
+    display: grid;
+    gap: var(--s1);
+    max-width: var(--measure);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  dd :global(strong) {
+    color: var(--gold-bright);
+    font-weight: 600;
+  }
+
+  /* ---- result tag ---- */
+  .rtag {
+    margin: var(--s1) 0 var(--s3) calc(6.5rem + var(--s3) + var(--s3));
+  }
+
+  .hl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s4);
+    margin: 0;
+    padding: var(--s2) var(--s3);
+    list-style: none;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold-bright);
+    background: var(--gold-wash);
+    border: 1px solid var(--gold-line);
+    width: fit-content;
+    max-width: 100%;
+  }
+
+  .meas {
+    margin-top: var(--s2);
+  }
+
+  .meas summary {
+    display: inline-block;
+    padding: 0;
+    border: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    background: none;
+  }
+
+  .meas summary::before {
+    content: '+ ';
+  }
+
+  .meas[open] summary::before {
+    content: '− ';
+  }
+
+  .meas summary::after {
+    content: none;
+  }
+
+  .meas summary:hover,
+  .meas summary:focus-visible {
+    color: var(--text-bright);
+    background: none;
+  }
+
+  .meas ul {
+    margin: var(--s2) 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--s1);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  /* ---- narrow screens: key above the line, body full width ---- */
+  @media (max-width: 40rem) {
+    .branch {
+      --rail: 1.9rem;
+      --lane1: 0.5rem;
+      --lane2: 1.5rem;
+    }
+
+    .is-rejected,
+    .is-reverted {
+      --indent: calc(var(--lane2) + 0.9rem - var(--rail));
+    }
+
+    .is-rejected summary,
+    .is-reverted summary {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    summary,
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: 0.4rem var(--s2);
+    }
+
+    .key {
+      grid-column: 1;
+    }
+
+    .line {
+      grid-column: 1;
+      grid-row: 2;
+    }
+
+    summary::after {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+
+    .n-option .key {
+      text-align: left;
+    }
+
+    .body {
+      padding: var(--s3) var(--s3) var(--s2);
+    }
+
+    .rtag {
+      margin-left: var(--s2);
+    }
+  }
+</style>

@@ -1,0 +1,306 @@
+---
+// A step-by-step flow diagram, drawn as a sketch: rough.js renders the boxes and arrows
+// to static SVG at build time (no client JS). Labels stay HTML text in Caveat, so RU and
+// EN always fit; the box outline stretches to the label with a non-scaling stroke.
+// Wraps left-to-right on wide screens and stacks top-to-bottom on narrow ones.
+import rough from 'roughjs';
+import { ascii } from '../lib/inline';
+
+interface Step {
+  label: string;
+  note?: string | undefined;
+}
+
+interface Props {
+  caption: string;
+  steps: Step[];
+  /** Index of the one step drawn in crimson; defaults to the last step. */
+  accent?: number;
+  /** Project map: per step, where the box leads and the count label ("5 cases"). */
+  links?: ({ href: string; count: string } | undefined)[];
+}
+
+const { caption, steps, accent = steps.length - 1, links } = Astro.props;
+
+// Deterministic randomness: the seed comes from the caption, so every build draws the same sketch.
+function seedOf(text: string): number {
+  let h = 2166136261;
+  for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0)!, 16777619);
+  return (h >>> 0) % 2147483647 || 1;
+}
+
+const gen = rough.generator();
+const base = seedOf(caption);
+const ink = { roughness: 1.6, bowing: 1.2, strokeWidth: 1.4, stroke: 'currentColor' };
+
+const paths = (drawable: ReturnType<typeof gen.line>) => gen.toPaths(drawable).map((p) => p.d);
+
+// Three takes of every stroke (different seeds). Frame 0 is shown; on hover the frames
+// swap with steps() for a moment — a quick hand re-drawing the sketch ("boiling line").
+const FRAMES = [0, 1, 2];
+
+const boxes = steps.map((_, i) =>
+  FRAMES.map((f) => paths(gen.rectangle(3, 3, 194, 94, { ...ink, seed: base + i * 7 + f * 1009 }))),
+);
+
+// One arrow shape (pointing right); CSS rotates it to point down on narrow screens.
+const arrows = steps.slice(1).map((_, i) =>
+  FRAMES.map((f) => {
+    const seed = base + 101 + i * 13 + f * 1009;
+    return [
+      ...paths(gen.line(3, 12, 37, 12, { ...ink, seed })),
+      ...paths(gen.line(37, 12, 28, 5, { ...ink, seed: seed + 1 })),
+      ...paths(gen.line(37, 12, 28, 19, { ...ink, seed: seed + 2 })),
+    ];
+  }),
+);
+---
+
+<figure class="flow" role="group" aria-label={caption}>
+  <ol>
+    {
+      steps.map((step, i) => (
+        <li class:list={{ accent: i === accent, linked: !!links?.[i] }} data-step={links ? i : undefined}>
+          <svg class="box" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true">
+            {boxes[i]!.map((frame, f) => (
+              <g class={`fr fr${f}`}>
+                {frame.map((d) => (
+                  <path d={d} />
+                ))}
+              </g>
+            ))}
+          </svg>
+          {links?.[i] ? (
+            <a class="hit" href={links[i]!.href} data-step-link={i}>
+              <span class="step">{step.label}</span>
+              {step.note && <span class="note">{ascii(step.note)}</span>}
+              <span class="count">· {links[i]!.count}</span>
+            </a>
+          ) : (
+            <>
+              <span class="step">{step.label}</span>
+              {step.note && <span class="note">{ascii(step.note)}</span>}
+            </>
+          )}
+          {i < steps.length - 1 && (
+            <svg class="arrow" viewBox="0 0 40 24" aria-hidden="true">
+              {arrows[i]!.map((frame, f) => (
+                <g class={`fr fr${f}`}>
+                  {frame.map((d) => (
+                    <path d={d} />
+                  ))}
+                </g>
+              ))}
+            </svg>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .flow {
+    margin: var(--s6) 0 0;
+  }
+
+  ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s7);
+    max-width: 22rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: 0.1rem;
+    padding: var(--s3) var(--s4);
+    line-height: 1.15;
+    color: var(--text-muted);
+  }
+
+  li.accent {
+    color: var(--blood);
+  }
+
+  svg path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Boiling line: frame 0 at rest; on hover the three takes swap twice with steps(), then settle. */
+  .fr1,
+  .fr2 {
+    visibility: hidden;
+  }
+
+  .flow:hover .fr {
+    animation: 0.42s steps(1, end) 2;
+  }
+
+  .flow:hover .fr0 {
+    animation-name: boil0;
+  }
+
+  .flow:hover .fr1 {
+    animation-name: boil1;
+  }
+
+  .flow:hover .fr2 {
+    animation-name: boil2;
+  }
+
+  @keyframes boil0 {
+    0% {
+      visibility: visible;
+    }
+    33% {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes boil1 {
+    0% {
+      visibility: hidden;
+    }
+    33% {
+      visibility: visible;
+    }
+    66% {
+      visibility: hidden;
+    }
+  }
+
+  @keyframes boil2 {
+    0% {
+      visibility: hidden;
+    }
+    66% {
+      visibility: visible;
+    }
+  }
+
+  .box {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .step,
+  .note,
+  .hit {
+    position: relative;
+  }
+
+  /* Map boxes: the whole box is the link. */
+  .hit {
+    display: grid;
+    gap: 0.1rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .hit::before {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--s3)) calc(-1 * var(--s4));
+  }
+
+  .count {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    transition: color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  li.linked {
+    transition: color 180ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  li.linked:hover,
+  li.linked:focus-within,
+  li.linked.on {
+    color: var(--gold);
+  }
+
+  li.linked:hover .count,
+  li.linked:focus-within .count,
+  li.linked.on .count {
+    color: var(--gold-bright);
+  }
+
+  .hit:focus-visible {
+    outline: none;
+  }
+
+  .hit:focus-visible::before {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .step {
+    font-family: var(--font-hand);
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-bright);
+  }
+
+  .note {
+    font-family: var(--font-hand);
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+
+  /* Arrow to the next box: down on narrow screens. */
+  .arrow {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--s7) / -2 - 0.7rem);
+    width: 2.25rem;
+    height: 1.4rem;
+    overflow: visible;
+    color: var(--text-muted);
+    transform: translateX(-50%) rotate(90deg);
+  }
+
+  figcaption {
+    margin-top: var(--s4);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  @media (min-width: 56rem) {
+    ol {
+      flex-direction: row;
+      align-items: stretch;
+      gap: var(--s6);
+      max-width: none;
+    }
+
+    li {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .arrow {
+      left: auto;
+      right: calc(-1 * var(--s6));
+      top: 50%;
+      bottom: auto;
+      width: var(--s6);
+      transform: translateY(-50%);
+    }
+  }
+</style>

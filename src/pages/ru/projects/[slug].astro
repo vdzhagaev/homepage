@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ProjectPage from '../../../components/ProjectPage.astro';
+import { projectPaths } from '../../../lib/cases';
+
+export const getStaticPaths = (() => projectPaths('ru')) satisfies GetStaticPaths;
+
+const props = Astro.props;
+---
+
+<ProjectPage lang="ru" {...props} />

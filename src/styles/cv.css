@@ -1,0 +1,361 @@
+/* CV page styles (shared by /cv/ and /ru/cv/). Colours come from global.css. */
+
+.cv {
+  max-width: 56rem;
+}
+
+.cv h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.cv .cv-role {
+  margin: 0.75rem 0 0;
+  color: var(--gold);
+  font-size: 0.9375rem;
+}
+
+.cv .cv-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.25rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+.cv section {
+  margin-top: 3.25rem;
+}
+
+.cv .summary {
+  max-width: var(--measure);
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.cv strong {
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+
+/* Skills as tags */
+.cv .skills {
+  margin: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cv .skills div {
+  display: grid;
+  gap: 0.35rem 1rem;
+}
+
+@media (min-width: 40rem) {
+  .cv .skills div {
+    grid-template-columns: 6.5rem 1fr;
+  }
+}
+
+.cv .skills dt {
+  padding-top: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cv .tags {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.cv .tags span {
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8125rem;
+  border: 1px solid var(--border-strong);
+}
+
+.cv .tags .lead {
+  color: var(--gold-bright);
+  background: var(--gold-wash);
+  border-color: var(--gold-line);
+}
+
+/* Experience */
+.cv .job + .job {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+.cv .job-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+}
+
+.cv .job h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.cv .job-meta {
+  color: var(--gold);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.cv .block {
+  margin-top: 1.75rem;
+}
+
+.cv .block h4 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  align-items: baseline;
+  margin: 0 0 0.6rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-bright);
+}
+
+.cv .block h4 .note {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.cv ul.bullets {
+  max-width: var(--measure);
+  margin: 0;
+  padding-left: 1.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.975rem;
+  line-height: 1.5;
+}
+
+.cv ul.bullets li {
+  margin-bottom: 0.45em;
+}
+
+.cv ul.bullets li::marker {
+  color: var(--gold);
+}
+
+.cv ul.bullets a {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.cv .tail {
+  display: grid;
+  gap: 0 3rem;
+}
+
+@media (min-width: 44rem) {
+  .cv .tail {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+
+.cv .tail p {
+  margin: 0;
+}
+
+.cv .sub {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.cv .langs {
+  margin: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.cv .langs div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.cv .langs dd {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+.cv .cv-cta {
+  margin-top: var(--s7);
+}
+
+/* ---------- Print / PDF: A4, light, black text ---------- */
+@page {
+  size: A4;
+  margin: 14mm 15mm 14mm;
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --surface: #fff;
+    --text: #1a1a1a;
+    --text-bright: #000;
+    --text-muted: #4a4a4a;
+    --gold: #000;
+    --gold-bright: #000;
+    --gold-wash: #fff;
+    --gold-line: #888;
+    --border: #ccc;
+    --border-strong: #999;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #1a1a1a;
+    font-size: 10pt;
+    line-height: 1.4;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+
+  .wrap,
+  .cv {
+    max-width: none;
+    padding: 0;
+  }
+
+  a {
+    color: #000;
+    text-decoration: none;
+  }
+
+  .cv h1 {
+    font-size: 20pt;
+  }
+
+  .cv .cv-role {
+    margin-top: 2mm;
+    font-size: 10pt;
+  }
+
+  .cv .cv-contact {
+    margin-top: 3mm;
+    font-size: 9pt;
+    color: #1a1a1a;
+  }
+
+  .cv section {
+    margin-top: 6mm;
+  }
+
+  .cv .section-title {
+    margin-bottom: 2.5mm;
+    padding-bottom: 1mm;
+    font-size: 12pt;
+    border-bottom: 0.5pt solid #999;
+  }
+
+  .cv .summary,
+  .cv ul.bullets {
+    max-width: none;
+    font-size: 10pt;
+    line-height: 1.4;
+  }
+
+  .cv strong {
+    color: #000;
+  }
+
+  .cv .skills {
+    gap: 1.5mm;
+  }
+
+  .cv .skills div {
+    grid-template-columns: 22mm 1fr;
+  }
+
+  .cv .tags span {
+    padding: 0 1.5mm;
+    font-size: 8.5pt;
+  }
+
+  .cv .tags .lead {
+    font-weight: 600;
+    border-color: #000;
+  }
+
+  .cv .job + .job {
+    margin-top: 5mm;
+    padding-top: 4mm;
+  }
+
+  .cv .job h3 {
+    font-size: 11pt;
+  }
+
+  .cv .job-meta {
+    font-size: 9pt;
+  }
+
+  .cv .block {
+    margin-top: 3.5mm;
+    break-inside: avoid;
+  }
+
+  .cv .block h4 {
+    margin-bottom: 1.5mm;
+    font-size: 10pt;
+  }
+
+  .cv .block h4 .note {
+    font-size: 8.5pt;
+  }
+
+  .cv ul.bullets li {
+    margin-bottom: 0.8mm;
+  }
+
+  /* Relative journal links mean nothing on paper. */
+  .cv ul.bullets a[href*='/cases/'] {
+    display: none;
+  }
+
+  .cv .job-head,
+  .cv h2,
+  .cv h3,
+  .cv h4 {
+    break-after: avoid;
+  }
+
+  .cv .tail {
+    break-inside: avoid;
+    grid-template-columns: 3fr 2fr;
+  }
+
+  .cv .print-note {
+    margin-top: 6mm;
+    font-size: 9pt;
+    color: #4a4a4a;
+  }
+}

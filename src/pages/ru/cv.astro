@@ -1,0 +1,195 @@
+---
+import Base from '../../layouts/Base.astro';
+import '../../styles/cv.css';
+import Cta from '../../components/Cta.astro';
+import { EMAIL, GITHUB, TELEGRAM } from '../../i18n';
+
+const j = (slug: string) => `/ru/cases/${slug}/`;
+---
+
+<Base
+  lang="ru"
+  title="CV"
+  description="CV Вячеслава Джагаева, Backend / Full-Stack инженера, почти 4 года коммерческого опыта (NestJS / TypeScript, углубляюсь в Go)."
+  path="/cv/"
+  current="cv"
+>
+  <article class="wrap cv">
+    <header class="cv-head">
+      <h1>Вячеслав Джагаев</h1>
+      <p class="cv-role">Backend / Full-Stack инженер · NestJS / TypeScript · Углубляюсь в Go</p>
+      <ul class="cv-contact">
+        <li>Волгоград, Россия</li>
+        <li>Предпочитаю удалёнку · готов к переезду в другую страну (не сразу)</li>
+        <li><a href={TELEGRAM}>t.me/vdzhagaev</a></li>
+        <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+        <li><a href={GITHUB}>github.com/vdzhagaev</a></li>
+        <li class="print-only">vdzhagaev.tech</li>
+        <li class="no-print"><a href="/cv-ru.pdf">PDF</a></li>
+      </ul>
+    </header>
+
+    <section aria-labelledby="summary">
+      <h2 class="section-title" id="summary">Кратко</h2>
+      <p class="summary">
+        Backend-инженер, <strong>почти 4 года</strong> коммерческого опыта; с 2025 года <strong>архитектор и основной автор</strong>
+        продовой платформы на NestJS/MongoDB с чистой архитектурой. Углубляюсь в <strong>Go</strong>. Предпочитаю удалёнку ·
+        готов к переезду в другую страну (не сразу).
+      </p>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 class="section-title" id="skills">Навыки</h2>
+      <dl class="skills">
+        <div>
+          <dt>Core</dt>
+          <dd class="tags">
+            <span class="lead">TypeScript</span><span class="lead">NestJS</span><span class="lead">Node.js</span><span
+              class="lead">Go</span
+            ><span>SQL</span><span>Rust</span><span>Python</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Backend</dt>
+          <dd class="tags">
+            <span>REST API</span><span>Чистая архитектура</span><span>DDD</span><span>Доменные события</span><span
+              >Outbox</span
+            ><span>CQRS-подобные read-модели</span><span>BullMQ / Redis</span><span>Playwright / CDP</span><span
+              >WebSockets</span
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>Frontend</dt>
+          <dd class="tags"><span>Angular</span><span>React</span><span>RxJS</span><span>Svelte</span></dd>
+        </div>
+        <div>
+          <dt>Данные</dt>
+          <dd class="tags">
+            <span>MongoDB</span><span>PostgreSQL</span><span>SQLite</span><span>Скрипты починки данных</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Инфра</dt>
+          <dd class="tags">
+            <span>Docker</span><span>docker-compose</span><span>Bitbucket Pipelines</span><span>Монорепозиторий</span><span
+              >Linux</span
+            ><span>Git</span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="experience">
+      <h2 class="section-title" id="experience">Опыт</h2>
+
+      <div class="job">
+        <div class="job-head">
+          <h3>Full-Stack инженер · внутренняя платформенная команда</h3>
+          <span class="job-meta">Март 2023 — настоящее время</span>
+        </div>
+
+        <div class="block">
+          <h4>Внутренняя платформа данных <span class="note">NestJS · MongoDB · архитектор и основной автор с 2025</span></h4>
+          <ul class="bullets">
+            <li><strong>Спроектировал</strong> чистую архитектуру: доменные сущности без персистентности, узкие read/write-порты.</li>
+            <li><strong>Построил</strong> гибридную доставку событий (change streams + опрос с арендой) между агрегатами.</li>
+            <li><strong>Нашёл</strong> причину 40-секундного сохранения ~1150 строк — индекс не создавался на проде; добавил его вместо рефакторинга.</li>
+            <li><strong>Переделал</strong> запись 30 тыс. строк: зависание 7–21 мин → идемпотентные батчи, время ограничено.</li>
+            <li><strong>Заменил</strong> AI-извлечение декларативными правилами с тестами на шаблон. <a href={j('declared-rules-over-ai')}>Кейс -&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Шлюз к внешнему API <span class="note">Go · дизайн и реализация</span></h4>
+          <ul class="bullets">
+            <li><strong>Запустил</strong> шлюз на Go с точным лимитером квот на скользящих окнах и приоритетами. <a href={j('quota-limiter-phased-windows')}>Кейс -&gt;</a></li>
+            <li><strong>Добавил</strong> журнал записей для неизвестного исхода; загрузка реестра 72 → ~8 с.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Браузерная автоматизация <span class="note">TypeScript · Node.js</span></h4>
+          <ul class="bullets">
+            <li><strong>Сделал</strong> пул браузерных контекстов с FIFO-семафором для параллельных воркеров.</li>
+            <li><strong>Закрыл</strong> класс тихих зависаний из-за утечек разрешений. <a href={j('browser-pool-leaks')}>Кейс -&gt;</a></li>
+            <li><strong>Поддерживаю</strong> сервисы с постоянной сессией и адаптивной проверкой авторизации.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Инструмент редакторского workflow <span class="note">NestJS · MongoDB · автор-основатель</span></h4>
+          <ul class="bullets">
+            <li><strong>Заменил</strong> «выстрелил и забыл» на transactional outbox после двух продовых багов. <a href={j('webhook-outbox')}>Кейс -&gt;</a></li>
+            <li><strong>Закрыл</strong> путь массового одобрения в обход outbox.</li>
+            <li><strong>Доводил</strong> фичи гридов от API до Angular.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Общая frontend-платформа <span class="note">Angular · отдельные модули</span></h4>
+          <ul class="bullets">
+            <li><strong>Построил</strong> real-time WebSocket-слой для совместного редактирования.</li>
+            <li><strong>Расширил</strong> undo/redo на новые домены, восстановление с проверкой конфликтов (409). <a href={j('multi-domain-undo')}>Кейс -&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Также</h4>
+          <ul class="bullets">
+            <li><strong>Сделал</strong> create/delete-синхронизацию мониторов Uptime Kuma с общей политикой проверок (Python).</li>
+            <li><strong>Поддерживаю</strong> сервис на Laravel (PHP) с 2023; пишу безопасные скрипты разовой починки прод-данных.</li>
+            <li><strong>Докеризировал</strong> сервисы, вёл Bitbucket Pipelines CI/CD по монорепозиторию.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="job">
+        <div class="job-head">
+          <h3>Техник (IT) · ВолгГТУ (Институт архитектуры и строительства)</h3>
+          <span class="job-meta">Август 2020 — январь 2024</span>
+        </div>
+        <div class="block">
+          <ul class="bullets">
+            <li><strong>Поддерживал</strong> платформу дистанционного обучения.</li>
+            <li><strong>Разрабатывал</strong> внутренние инструменты для административных процессов.</li>
+            <li><strong>Поддерживал</strong> онлайн-приёмную кампанию несколько циклов подряд.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 class="section-title" id="projects">Вне работы</h2>
+      <ul class="bullets">
+        <li>
+          <a href="https://github.com/vdzhagaev/watchlight"><strong>watchlight</strong></a> · Go · в разработке — монитор
+          аптайма: ограниченные каналы, пул воркеров, один writer в SQLite.
+        </li>
+        <li>
+          <a href="https://github.com/vdzhagaev/pokeroll"><strong>pokeroll</strong></a> · Tauri · Rust · бета — десктоп-виджет,
+          сборки под Windows, macOS, Linux.
+        </li>
+      </ul>
+    </section>
+
+    <div class="tail">
+      <section aria-labelledby="education">
+        <h2 class="section-title" id="education">Образование</h2>
+        <p>Бакалавр, 09.03.02 Информационные системы и технологии</p>
+        <p class="sub">Институт архитектуры и строительства ВолгГТУ (ранее ВолгГАСУ) · 2019–2023</p>
+      </section>
+      <section aria-labelledby="languages">
+        <h2 class="section-title" id="languages">Языки</h2>
+        <dl class="langs">
+          <div><dt>Русский</dt><dd>родной</dd></div>
+          <div><dt>Английский</dt><dd>A2 · элементарный</dd></div>
+        </dl>
+      </section>
+    </div>
+    <p class="print-only print-note">Кейсы в формате журнала решений: vdzhagaev.tech</p>
+    <section class="cv-cta no-print" aria-label="Контакты">
+      <Cta lang="ru" />
+    </section>
+  </article>
+</Base>

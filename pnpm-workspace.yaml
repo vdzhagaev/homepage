@@ -1,0 +1,6 @@
+# Also install the WebAssembly build of the Astro compiler. It is used as a
+# fallback on CPUs without AVX, where the native binding crashes (see README).
+supportedArchitectures:
+  os: [current]
+  cpu: [current, wasm32]
+  libc: [current]

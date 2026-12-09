@@ -1,0 +1,131 @@
+---
+// Colophon: how the site is made, in the console style of the home page.
+import Base from '../layouts/Base.astro';
+import { type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+
+const copy = {
+  en: {
+    title: 'Colophon',
+    description: 'How this site is made: AI coding agents under my direction, Astro, fonts, palette and diagrams.',
+    lead: 'How this site is made.',
+    rows: [
+      [
+        'built-with',
+        'AI coding agents (Claude Code), under my direction. I decide the structure, the content, the tone and what gets published; the agents write most of the markup and styling.',
+      ],
+      ['cases', 'Drafted from my own repositories and commit history, then checked and corrected by me.'],
+      ['stack', 'Astro, static output, no tracking.'],
+      [
+        'fonts',
+        'Atkinson Hyperlegible Mono with Geist Mono for Cyrillic — the same mono I use in my terminal. Onest for headings, IBM Plex Sans for body text.',
+      ],
+      ['palette', 'Gold and Blood: coal and ash, gold for links and measured numbers, one blood-red accent.'],
+      ['diagrams', 'Drawn with rough.js at build time, labels in Caveat.'],
+    ],
+  },
+  ru: {
+    title: 'Как сделан сайт',
+    description: 'Как сделан этот сайт: AI-агенты под моим руководством, Astro, шрифты, палитра и схемы.',
+    lead: 'Как сделан этот сайт.',
+    rows: [
+      [
+        'built-with',
+        'AI-агенты для кода (Claude Code) под моим руководством. Структуру, содержание, тон и то, что публикуется, решаю я; бо́льшую часть разметки и стилей пишут агенты.',
+      ],
+      ['cases', 'Черновики кейсов собраны из моих репозиториев и истории коммитов, затем я их проверил и поправил.'],
+      ['stack', 'Astro, статическая сборка, без трекинга.'],
+      [
+        'fonts',
+        'Atkinson Hyperlegible Mono, кириллица — Geist Mono: тот же моноширинный, что у меня в терминале. Onest для заголовков, IBM Plex Sans для текста.',
+      ],
+      ['palette', 'Gold and Blood: уголь и пепел, золото для ссылок и измеренных цифр, один кроваво-красный акцент.'],
+      ['diagrams', 'Нарисованы rough.js во время сборки, подписи шрифтом Caveat.'],
+    ],
+  },
+}[lang];
+---
+
+<Base lang={lang} title={copy.title} description={copy.description} path="/colophon/">
+  <div class="wrap colophon">
+    <h1>{copy.title}</h1>
+    <p class="lead">{copy.lead}</p>
+
+    <section class="console" aria-labelledby="cat-colophon">
+      <h2 class="prompt-h" id="cat-colophon">
+        <span class="ps" aria-hidden="true">$</span><span class="cmd">cat colophon</span>
+      </h2>
+      <dl>
+        {
+          copy.rows.map(([key, value]) => (
+            <div class="row">
+              <dt>{key}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .colophon {
+    padding-block: var(--s7) var(--s8);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+  }
+
+  .lead {
+    margin: var(--s3) 0 var(--s7);
+    max-width: var(--measure);
+    color: var(--text-muted);
+  }
+
+  .console {
+    max-width: 52rem;
+    padding: var(--s5) var(--s5) var(--s4);
+    border: 1px dashed var(--border-strong);
+  }
+
+  dl {
+    margin: 0;
+  }
+
+  .row {
+    display: grid;
+    gap: var(--s1);
+    padding: var(--s3) 0;
+  }
+
+  .row + .row {
+    border-top: 1px solid var(--border);
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--gold);
+  }
+
+  dd {
+    margin: 0;
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 40rem) {
+    .row {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: var(--s5);
+      align-items: baseline;
+    }
+  }
+</style>

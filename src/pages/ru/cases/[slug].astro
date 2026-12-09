@@ -1,0 +1,11 @@
+---
+import type { GetStaticPaths } from 'astro';
+import CaseEntry from '../../../components/CaseEntry.astro';
+import { casePaths } from '../../../lib/cases';
+
+export const getStaticPaths = (() => casePaths('ru')) satisfies GetStaticPaths;
+
+const props = Astro.props;
+---
+
+<CaseEntry lang="ru" {...props} />

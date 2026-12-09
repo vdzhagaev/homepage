@@ -1,0 +1,541 @@
+---
+import { openAttrs } from '../lib/branch';
+// Home: each section has its own visual language.
+//   hero (no box) · Now status line · Selected cases (editorial rows) ·
+//   Projects (bands) · Off the clock (mono "ls" listing)
+import Base from '../layouts/Base.astro';
+import Cta from './Cta.astro';
+import ProjectBands from './ProjectBands.astro';
+import { EMAIL, GITHUB, TELEGRAM, TELEGRAM_HANDLE, cvPdf, localePath, t, type Lang } from '../i18n';
+import Metric from './Metric.astro';
+import { nb } from '../lib/inline';
+import { getCases, getFeatured, getProjects, headlineOf, periodEnd, slugOf } from '../lib/cases';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t[lang];
+const cases = await getCases(lang);
+const featured = await getFeatured(lang);
+const projects = await getProjects(lang);
+
+const copy = {
+  en: {
+    description:
+      'Backend / Full-Stack engineer, almost 4 years commercial (NestJS / TypeScript, growing in Go). Work cases with decisions and trade-offs, projects, CV and contact.',
+    contactLabel: 'Contact',
+    copy: 'copy',
+    copied: 'copied',
+    pdf: 'CV (PDF)',
+    offLabel: 'Off the clock',
+    caseWord: 'CASE',
+    ls: 'ls ~/off-the-clock',
+    projects: [
+      { name: 'watchlight', stack: 'Go', status: 'wip', href: 'https://github.com/vdzhagaev/watchlight', text: 'uptime monitor: fixed worker pool, one SQLite writer' },
+      { name: 'pokeroll', stack: 'Tauri · Rust', status: 'beta', href: 'https://github.com/vdzhagaev/pokeroll', text: 'desktop widget that rolls a random Pokémon from PokéAPI' },
+    ],
+  },
+  ru: {
+    description:
+      'Backend / Full-Stack инженер, почти 4 года коммерческого опыта (NestJS / TypeScript, углубляюсь в Go). Кейсы с решениями и компромиссами, проекты, CV и контакты.',
+    contactLabel: 'Контакты',
+    copy: 'копировать',
+    copied: 'скопировано',
+    pdf: 'CV (PDF)',
+    offLabel: 'Вне работы',
+    caseWord: 'КЕЙС',
+    ls: 'ls ~/off-the-clock',
+    projects: [
+      { name: 'watchlight', stack: 'Go', status: 'wip', href: 'https://github.com/vdzhagaev/watchlight', text: 'монитор аптайма: фиксированный пул воркеров, один writer в SQLite' },
+      { name: 'pokeroll', stack: 'Tauri · Rust', status: 'beta', href: 'https://github.com/vdzhagaev/pokeroll', text: 'десктоп-виджет со случайным покемоном из PokéAPI' },
+    ],
+  },
+}[lang];
+---
+
+<Base lang={lang} description={copy.description} path="/">
+  <div class="wrap home">
+    <!-- 1. Hero: no box; gold accent line, large type, left-weighted -->
+    <header class="hero">
+      <h1>{s.name}</h1>
+      <p class="role">{s.role}</p>
+      <p class="tagline">{s.tagline}<span class="cursor" aria-hidden="true"></span></p>
+      <p class="meta">{s.meta}</p>
+      <div class="actions">
+        <Cta lang={lang} />
+        <ul class="contacts" aria-label={copy.contactLabel}>
+          <li>
+            <a href={TELEGRAM} rel="me">{TELEGRAM_HANDLE}</a>
+            <button type="button" class="copy" data-copy={TELEGRAM_HANDLE} hidden>{copy.copy}</button>
+          </li>
+          <li>
+            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <button type="button" class="copy" data-copy={EMAIL} hidden>{copy.copy}</button>
+          </li>
+          <li><a href={GITHUB} rel="me">github.com/vdzhagaev</a></li>
+          <li><a href={cvPdf(lang)}>{copy.pdf}</a></li>
+        </ul>
+        <p class="copied" data-copied aria-live="polite"></p>
+      </div>
+    </header>
+
+    <!-- 2. Now: cat now -->
+    <section class="now" aria-labelledby="now-h">
+      <h2 class="prompt-h" id="now-h">
+        <span class="ps" aria-hidden="true">$</span><span class="cmd">cat now</span>
+        <span class:list={['lbl', { 'visually-hidden': lang === 'en' }]}>· {s.nowLabel.toLowerCase()}</span>
+      </h2>
+      <p class="now-line">
+        <span class="dot" aria-hidden="true"></span>
+        <a href={localePath(lang, '/now/')}>{s.nowText}</a>
+      </p>
+    </section>
+
+    <!-- 3. Selected cases: log-entry blocks -->
+    <section class="selected" aria-labelledby="selected">
+      <h2 class="prompt-h" id="selected">
+        <span class="ps" aria-hidden="true">$</span><span class="cmd">ls cases --featured</span>
+        <span class:list={['lbl', { 'visually-hidden': lang === 'en' }]}>· {s.selected.toLowerCase()}</span>
+      </h2>
+      <ol class="entries">
+        {
+          featured.map((c, i) => (
+            <li class:list={['entry', { lead: i === 0 }]}>
+              <a href={localePath(lang, `/cases/${slugOf(c)}/`)} {...openAttrs(c, lang, slugOf(c))}>
+                <p class="sect-label">
+                  <span>
+                    § {copy.caseWord} #{String(i + 1).padStart(2, '0')} · {periodEnd(c.data.period)} · {c.data.project}
+                  </span>
+                </p>
+                <span class="title ttl">{nb(c.data.title)}</span>
+                <span class="short">{nb(c.data.short)}</span>
+                <span class="foot">
+                  {headlineOf(c) && <span class="metric"><Metric value={headlineOf(c)!} /></span>}
+                  <span class="open term" data-term data-rest="open ->" aria-hidden="true"><span class="t0">open -&gt;</span></span>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="all">
+        <a href={localePath(lang, '/cases/')}>
+          <span class="ps" aria-hidden="true">$</span> <span aria-hidden="true">ls cases | wc -l -&gt; {cases.length}</span>
+          <span class="all-label">{s.allCases} ({cases.length}) -&gt;</span>
+        </a>
+      </p>
+    </section>
+
+    <!-- 4. Projects: wide bands -->
+    <section class="projects" id="projects" aria-labelledby="projects-title">
+      <h2 class="prompt-h" id="projects-title">
+        <span class="ps" aria-hidden="true">$</span><span class="cmd">ls projects/</span>
+        <span class:list={['lbl', { 'visually-hidden': lang === 'en' }]}>· {s.projectsTitle.toLowerCase()}</span>
+      </h2>
+      <ProjectBands lang={lang} projects={projects} cases={cases} />
+    </section>
+
+    <!-- 5. Off the clock: a terminal-style listing -->
+    <section class="off" aria-labelledby="off">
+      <h2 class="prompt-h" id="off">
+        <span class="ps" aria-hidden="true">$</span><span class="cmd">{copy.ls}</span>
+        <span class:list={['lbl', { 'visually-hidden': lang === 'en' }]}>· {copy.offLabel.toLowerCase()}</span>
+      </h2>
+      <ul>
+        {
+          copy.projects.map((p) => (
+            <li>
+              <a href={p.href}>{p.name}/</a>
+              <span class="c-stack">{p.stack}</span>
+              <span class="c-status">{p.status}</span>
+              <span class="c-text">{p.text}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .home > * + * {
+    margin-top: var(--s8);
+  }
+
+  /* ---- 1. hero ---- */
+  .hero {
+    position: relative;
+    padding-top: var(--s7);
+  }
+
+  /* Thin gold accent line above the name (v1's top border, without the box). */
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: min(16rem, 40%);
+    height: 3px;
+    background: var(--gold);
+  }
+
+  .hero > :not(h1) {
+    max-width: 44rem;
+  }
+
+  .hero h1 {
+    margin: 0;
+    font-size: clamp(2.5rem, 7vw, 5.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+
+  .role {
+    margin: var(--s4) 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--text-muted);
+  }
+
+  .tagline {
+    margin: var(--s5) 0 0;
+    font-size: clamp(1.25rem, 2.4vw, 1.5rem);
+    line-height: 1.45;
+    color: var(--text-bright);
+  }
+
+  /* v1's block cursor after the tagline. */
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 1.05em;
+    margin-left: 0.3em;
+    vertical-align: -0.15em;
+    background: var(--blood);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .cursor {
+      animation: blink 1.2s steps(1, end) infinite;
+    }
+
+    @keyframes blink {
+      50% {
+        opacity: 0;
+      }
+    }
+  }
+
+  .meta {
+    margin: var(--s4) 0 0;
+    font-size: 0.9375rem;
+    color: var(--text-muted);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s4) var(--s6);
+    margin-top: var(--s6);
+  }
+
+  .contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  /* ---- 2. now ---- */
+  .home > .now {
+    margin-top: var(--s7);
+  }
+
+  .now .prompt-h {
+    margin-bottom: var(--s2);
+  }
+
+  .now-line {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s3);
+    margin: 0;
+  }
+
+  .now-line a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .dot {
+    flex: none;
+    align-self: flex-start;
+    margin-top: 0.55em;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--gold-bright);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .dot {
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% {
+        box-shadow: 0 0 0 0.3rem color-mix(in srgb, var(--gold-bright) 18%, transparent);
+      }
+    }
+  }
+
+  /* ---- 3. selected cases: log-entry blocks ---- */
+  .entries {
+    display: grid;
+    gap: var(--s4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .entries {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lead,
+    .entry:last-child:nth-child(even) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .entry a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s3);
+    height: 100%;
+    padding: var(--s5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  /* No lift: the left rule turns gold; the title gets a prompt caret and a block cursor (.ttl). */
+  .entry a:hover,
+  .entry a:focus-visible {
+    border-left-color: var(--gold);
+  }
+
+  .title {
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    color: var(--text-bright);
+  }
+
+  .lead .title {
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    letter-spacing: -0.02em;
+  }
+
+  .short {
+    color: var(--text);
+  }
+
+  .lead .short {
+    font-size: 1.0625rem;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s5);
+    margin-top: auto;
+    padding-top: var(--s2);
+  }
+
+  .metric {
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--gold-bright);
+  }
+
+  .lead .metric {
+    font-size: 1.25rem;
+  }
+
+  .open {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .entry a:hover .open,
+  .entry a:focus-visible .open {
+    color: var(--gold-bright);
+  }
+
+  .entry a[data-loading] .open {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+
+  .all {
+    margin: var(--s5) 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .all a {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s4);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .all .ps {
+    color: var(--gold);
+  }
+
+  .all-label {
+    color: var(--gold-bright);
+    text-decoration: underline;
+    text-decoration-color: var(--gold-line);
+    text-underline-offset: 0.2em;
+  }
+
+  /* ---- 5. off the clock ---- */
+  .off {
+    max-width: 52rem;
+    padding: var(--s5);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    border: 1px dashed var(--border-strong);
+  }
+
+  .off .prompt-h {
+    margin-bottom: var(--s3);
+    font-size: 0.875rem;
+  }
+
+  .off ul {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .off li {
+    display: grid;
+    gap: 0 var(--s4);
+    grid-template-columns: 8rem 7.5rem 3rem minmax(0, 1fr);
+  }
+
+  @media (max-width: 40rem) {
+    .off li {
+      grid-template-columns: auto auto 1fr;
+    }
+
+    .c-text {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .c-stack,
+  .c-status {
+    color: var(--text-muted);
+  }
+
+  /* Copy buttons next to Telegram/email: a click copies and prints a console line. */
+  .copy {
+    margin-left: var(--s1);
+    padding: 0 var(--s1);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .copy::before {
+    content: '[';
+  }
+
+  .copy::after {
+    content: ']';
+  }
+
+  .copy:hover,
+  .copy:focus-visible {
+    color: var(--gold-bright);
+  }
+
+  .copied {
+    flex-basis: 100%;
+    min-height: 1.5em;
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    opacity: 0;
+    transition: opacity 220ms var(--ease);
+  }
+
+  .copied.show {
+    opacity: 1;
+    transition: none;
+  }
+
+  .copied .ps,
+  .copied .ok {
+    color: var(--gold);
+  }
+</style>
+
+<script>
+  const init = () => {
+    const line = document.querySelector<HTMLElement>('[data-copied]');
+    const label = document.documentElement.lang === 'ru' ? 'скопировано' : 'copied';
+    let timer = 0;
+    for (const btn of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+      if (!navigator.clipboard || !line) continue;
+      btn.hidden = false;
+      btn.addEventListener('click', async () => {
+        const value = btn.dataset.copy!;
+        try {
+          await navigator.clipboard.writeText(value);
+          line.innerHTML = '';
+          const ps = Object.assign(document.createElement('span'), { className: 'ps', textContent: '$ ' });
+          const ok = Object.assign(document.createElement('span'), { className: 'ok', textContent: ' ✓' });
+          line.append(ps, `${label} ${value}`, ok);
+        } catch {
+          line.textContent = `$ ${value}`;
+        }
+        line.classList.add('show');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => line.classList.remove('show'), 1500);
+      });
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>

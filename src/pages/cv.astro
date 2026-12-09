@@ -1,0 +1,195 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/cv.css';
+import Cta from '../components/Cta.astro';
+import { EMAIL, GITHUB, TELEGRAM } from '../i18n';
+
+const j = (slug: string) => `/cases/${slug}/`;
+---
+
+<Base
+  lang="en"
+  title="CV"
+  description="CV of Vyacheslav Dzhagaev, Backend / Full-Stack engineer with almost 4 years of commercial experience (NestJS / TypeScript, growing in Go)."
+  path="/cv/"
+  current="cv"
+>
+  <article class="wrap cv">
+    <header class="cv-head">
+      <h1>Vyacheslav Dzhagaev</h1>
+      <p class="cv-role">Backend / Full-Stack Engineer · NestJS / TypeScript · Growing in Go</p>
+      <ul class="cv-contact">
+        <li>Volgograd, Russia</li>
+        <li>Remote preferred · open to relocating abroad (not immediately)</li>
+        <li><a href={TELEGRAM}>t.me/vdzhagaev</a></li>
+        <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+        <li><a href={GITHUB}>github.com/vdzhagaev</a></li>
+        <li class="print-only">vdzhagaev.tech</li>
+        <li class="no-print"><a href="/cv.pdf">PDF</a></li>
+      </ul>
+    </header>
+
+    <section aria-labelledby="summary">
+      <h2 class="section-title" id="summary">Summary</h2>
+      <p class="summary">
+        Backend engineer, <strong>almost 4 years</strong> commercial; since 2025 <strong>architect and primary author</strong> of a
+        production NestJS/MongoDB platform on clean architecture. Growing in <strong>Go</strong>. Remote preferred · open to
+        relocating abroad (not immediately).
+      </p>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 class="section-title" id="skills">Skills</h2>
+      <dl class="skills">
+        <div>
+          <dt>Core</dt>
+          <dd class="tags">
+            <span class="lead">TypeScript</span><span class="lead">NestJS</span><span class="lead">Node.js</span><span
+              class="lead">Go</span
+            ><span>SQL</span><span>Rust</span><span>Python</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Backend</dt>
+          <dd class="tags">
+            <span>REST APIs</span><span>Clean architecture</span><span>DDD</span><span>Domain events</span><span
+              >Outbox</span
+            ><span>CQRS-style read models</span><span>BullMQ / Redis</span><span>Playwright / CDP</span><span
+              >WebSockets</span
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>Frontend</dt>
+          <dd class="tags"><span>Angular</span><span>React</span><span>RxJS</span><span>Svelte</span></dd>
+        </div>
+        <div>
+          <dt>Data</dt>
+          <dd class="tags">
+            <span>MongoDB</span><span>PostgreSQL</span><span>SQLite</span><span>Data repair scripts</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Infra</dt>
+          <dd class="tags">
+            <span>Docker</span><span>docker-compose</span><span>Bitbucket Pipelines</span><span>Monorepo</span><span
+              >Linux</span
+            ><span>Git</span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section aria-labelledby="experience">
+      <h2 class="section-title" id="experience">Experience</h2>
+
+      <div class="job">
+        <div class="job-head">
+          <h3>Full-Stack Engineer · in-house platform team</h3>
+          <span class="job-meta">Mar 2023 — present</span>
+        </div>
+
+        <div class="block">
+          <h4>Internal data platform <span class="note">NestJS · MongoDB · architect and primary author since 2025</span></h4>
+          <ul class="bullets">
+            <li><strong>Designed</strong> clean architecture: persistence-free domain entities, narrow read/write ports per domain.</li>
+            <li><strong>Built</strong> hybrid event dispatch (change streams + leased polling) for consistency between aggregates.</li>
+            <li><strong>Traced</strong> a 40 s save of ~1,150 rows to a missing production index; added it instead of a multi-day refactor.</li>
+            <li><strong>Reworked</strong> a 30K-row bulk write: 7–21 min hang → chunked idempotent upserts, bounded runtime.</li>
+            <li><strong>Replaced</strong> AI extraction with declared, tested rules per page template. <a href={j('declared-rules-over-ai')}>Case -&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>API gateway <span class="note">Go · design and implementation</span></h4>
+          <ul class="bullets">
+            <li><strong>Launched</strong> a Go gateway with an exact sliding-window quota limiter and client priorities. <a href={j('quota-limiter-phased-windows')}>Case -&gt;</a></li>
+            <li><strong>Added</strong> a write journal for unknown outcomes; cut registry load 72 s → ~8 s.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Browser automation <span class="note">TypeScript · Node.js</span></h4>
+          <ul class="bullets">
+            <li><strong>Built</strong> a FIFO-semaphore pool of browser contexts shared by parallel workers.</li>
+            <li><strong>Closed</strong> a class of silent hangs caused by leaked permits. <a href={j('browser-pool-leaks')}>Case -&gt;</a></li>
+            <li><strong>Run</strong> persistent-session services with an adaptive auth-health prober.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Editorial workflow tool <span class="note">NestJS · MongoDB · founding author</span></h4>
+          <ul class="bullets">
+            <li><strong>Replaced</strong> fire-and-forget webhooks with a transactional outbox after two prod bugs. <a href={j('webhook-outbox')}>Case -&gt;</a></li>
+            <li><strong>Closed</strong> a bulk-approval path that bypassed the outbox.</li>
+            <li><strong>Carried</strong> grid features from the API through to Angular.</li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Shared frontend platform <span class="note">Angular · specific modules</span></h4>
+          <ul class="bullets">
+            <li><strong>Built</strong> the real-time WebSocket layer for collaborative-editing features.</li>
+            <li><strong>Extended</strong> undo/redo to new data domains, with conflict-checked restore (409). <a href={j('multi-domain-undo')}>Case -&gt;</a></li>
+          </ul>
+        </div>
+
+        <div class="block">
+          <h4>Also</h4>
+          <ul class="bullets">
+            <li><strong>Built</strong> a create/delete sync of monitors in Uptime Kuma with a shared check policy (Python).</li>
+            <li><strong>Maintain</strong> a Laravel (PHP) service since 2023; write safe one-off production data repair scripts.</li>
+            <li><strong>Dockerised</strong> services; ran Bitbucket Pipelines CI/CD across the monorepo.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="job">
+        <div class="job-head">
+          <h3>IT Technician · Volgograd State Technical University</h3>
+          <span class="job-meta">Aug 2020 — Jan 2024</span>
+        </div>
+        <div class="block">
+          <ul class="bullets">
+            <li><strong>Maintained</strong> the university's remote-learning platform.</li>
+            <li><strong>Built</strong> internal tools for administrative workflows.</li>
+            <li><strong>Supported</strong> online admissions over several admission cycles.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="projects">
+      <h2 class="section-title" id="projects">Off the clock</h2>
+      <ul class="bullets">
+        <li>
+          <a href="https://github.com/vdzhagaev/watchlight"><strong>watchlight</strong></a> · Go · WIP — uptime monitor:
+          bounded channels, fixed worker pool, single SQLite writer.
+        </li>
+        <li>
+          <a href="https://github.com/vdzhagaev/pokeroll"><strong>pokeroll</strong></a> · Tauri · Rust · Beta — desktop widget,
+          builds for Windows, macOS, Linux.
+        </li>
+      </ul>
+    </section>
+
+    <div class="tail">
+      <section aria-labelledby="education">
+        <h2 class="section-title" id="education">Education</h2>
+        <p>B.Sc., 09.03.02 Information Systems and Technologies</p>
+        <p class="sub">Institute of Architecture and Civil Engineering, Volgograd State Technical University (formerly VSUACE) · 2019–2023</p>
+      </section>
+      <section aria-labelledby="languages">
+        <h2 class="section-title" id="languages">Languages</h2>
+        <dl class="langs">
+          <div><dt>Russian</dt><dd>Native</dd></div>
+          <div><dt>English</dt><dd>A2 · Elementary</dd></div>
+        </dl>
+      </section>
+    </div>
+    <p class="print-only print-note">Case write-ups (decision logs): vdzhagaev.tech</p>
+    <section class="cv-cta no-print" aria-label="Contacts">
+      <Cta lang="en" />
+    </section>
+  </article>
+</Base>

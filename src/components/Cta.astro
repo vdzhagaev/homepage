@@ -1,0 +1,62 @@
+---
+// Primary contact buttons: Telegram (solid) and CV (outline).
+import { TELEGRAM, localePath, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t[lang];
+---
+
+<div class="cta-buttons">
+  <a class="btn primary" href={TELEGRAM} rel="me">{s.tgButton}</a>
+  <a class="btn secondary" href={localePath(lang, '/cv/')}>CV</a>
+</div>
+
+<style>
+  .cta-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s3);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: var(--s2) var(--s5);
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    transition:
+      background-color var(--dur) var(--ease),
+      color var(--dur) var(--ease);
+  }
+
+  .primary {
+    color: var(--bg);
+    background: var(--gold-bright);
+    border-color: var(--gold-bright);
+  }
+
+  .primary:hover,
+  .primary:focus-visible {
+    color: var(--bg);
+    background: var(--text-bright);
+    border-color: var(--text-bright);
+  }
+
+  .secondary {
+    color: var(--gold-bright);
+    background: transparent;
+  }
+
+  .secondary:hover,
+  .secondary:focus-visible {
+    color: var(--text-bright);
+    border-color: var(--gold-bright);
+  }
+</style>

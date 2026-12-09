@@ -1,0 +1,115 @@
+---
+// Projects as wide bands: name and one line on the left, case count and the
+// first two case titles on the right. No numbers: deliberately unlike case rows.
+import { nb } from '../lib/inline';
+import { casesLabel, localePath, t, type Lang } from '../i18n';
+import { casesOf, slugOf, type CaseEntry, type ProjectEntry } from '../lib/cases';
+
+interface Props {
+  lang: Lang;
+  projects: ProjectEntry[];
+  cases: CaseEntry[];
+}
+
+const { lang, projects, cases } = Astro.props;
+const s = t[lang];
+---
+
+<ul class="bands">
+  {
+    projects.map((p) => {
+      const own = casesOf(slugOf(p), cases);
+      return (
+        <li>
+          <a class="band" href={localePath(lang, `/projects/${slugOf(p)}/`)}>
+            <span class="left">
+              <span class="name ttl">{p.data.title}</span>
+              <span class="short">{p.data.short}</span>
+            </span>
+            <span class="right">
+              <span class="count">{own.length > 0 ? casesLabel(lang, own.length) : s.noCasesYet}</span>
+              {own.slice(0, 2).map((c) => (
+                <span class="case">{nb(c.data.title)}</span>
+              ))}
+            </span>
+          </a>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .bands {
+    display: grid;
+    gap: var(--s2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .band {
+    display: grid;
+    gap: var(--s4) var(--s7);
+    padding: var(--s6) var(--s5);
+    background: var(--surface);
+    border-left: 2px solid transparent;
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  @media (min-width: 48rem) {
+    .band {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+      padding: var(--s6) var(--s6);
+    }
+  }
+
+  .band:hover,
+  .band:focus-visible {
+    border-left-color: var(--gold);
+  }
+
+  .band:hover .name,
+  .band:focus-visible .name {
+    color: var(--gold-bright);
+  }
+
+  .left,
+  .right {
+    display: grid;
+    align-content: start;
+    gap: var(--s2);
+  }
+
+  .name {
+    font-family: var(--font-head);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--text-bright);
+  }
+
+  .short {
+    max-width: 52ch;
+    color: var(--text);
+  }
+
+  .count {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .case {
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+
+  .case::before {
+    content: '→ ';
+    color: var(--text-muted);
+  }
+</style>

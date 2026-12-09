@@ -1,0 +1,252 @@
+---
+import Base from '../layouts/Base.astro';
+import Flow from './Flow.astro';
+import DecisionBranch from './DecisionBranch.astro';
+import { buildBranch, isMeasurement, isTagFact } from '../lib/branch';
+import Cta from './Cta.astro';
+import { localePath, t, type Lang } from '../i18n';
+import { nb, tagOf } from '../lib/inline';
+import { slugOf, type CaseEntry as Entry, type ProjectEntry } from '../lib/cases';
+
+interface Props {
+  lang: Lang;
+  entry: Entry;
+  project: ProjectEntry | undefined;
+  /** Neighbours within the same project. */
+  prev?: Entry | undefined;
+  next?: Entry | undefined;
+  related: Entry[];
+}
+
+const { lang, entry, project, prev, next, related } = Astro.props;
+const s = t[lang];
+const d = entry.data;
+const slug = slugOf(entry);
+const nodes = buildBranch(entry, lang);
+// The result tag: the headline (a summary of the strongest numbers) or the first three metrics.
+// Everything else that was measured goes into the "all measurements" list under it.
+const headline = d.headline ? [d.headline] : d.metrics.slice(0, 3);
+const measurements = [...(d.headline ? d.metrics : d.metrics.slice(3)), ...d.facts.filter(isMeasurement)];
+// Short non-numeric facts read as tags; longer ones restate the branch and are dropped.
+const factTags = d.facts.filter((f) => !isMeasurement(f) && isTagFact(f));
+const casesHref = localePath(lang, '/cases/');
+const caseHref = (e: Entry) => localePath(lang, `/cases/${slugOf(e)}/`);
+const projectHref = project ? localePath(lang, `/projects/${slugOf(project)}/`) : undefined;
+---
+
+<Base lang={lang} title={d.title} description={d.short} path={`/cases/${slug}/`} current="cases">
+  <article class="wrap case">
+    <p class="back"><a href={casesHref}>{s.backToCases}</a></p>
+
+    <header class="head">
+      <p class="sect-label">
+        <span>§ {lang === 'en' ? 'CASE' : 'КЕЙС'} · {d.period} · {d.project}</span>
+      </p>
+      <h1>{nb(d.title)}</h1>
+      <p class="meta">
+        <span>{d.period}</span>
+        {project && <a href={projectHref}>{project.data.title}</a>}
+        {d.role && <span>{d.role}</span>}
+        <span class="taglist">
+          <a class="tag" href={`${casesHref}?type=${d.type}`}>{tagOf(s.types[d.type])}</a>
+          {d.area && <span class="tag">{tagOf(d.area)}</span>}
+          <span class="visually-hidden">{s.stack}:</span>
+          {d.stack.map((tag) => <span class="tag" title={tag}>{tagOf(tag)}</span>)}
+          {factTags.map((f) => <span class="tag">{tagOf(f)}</span>)}
+        </span>
+      </p>
+      {d.draft && <p class="draft">{s.draftCase}</p>}
+    </header>
+
+    <p class="short">{nb(d.short)}</p>
+
+    {d.flow && <Flow caption={d.flow.caption} steps={d.flow.steps} />}
+
+    <DecisionBranch lang={lang} nodes={nodes} timeline={d.timeline} headline={headline} measurements={measurements} />
+
+    {
+      related.length > 0 && (
+        <section class="related" aria-labelledby="related">
+          <h2 class="section-title" id="related">
+            {s.related}
+          </h2>
+          <ul>
+            {related.map((r) => (
+              <li>
+                <a href={caseHref(r)}>{nb(r.data.title)}</a>
+                <span> — {nb(r.data.short)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
+    <section class="cta" aria-label={s.contactsLabel}>
+      <p>{s.ctaLine}</p>
+      <Cta lang={lang} />
+    </section>
+
+    <nav class="pager" aria-label={`${s.prevInProject} / ${s.nextInProject}`}>
+      {
+        prev ? (
+          <a class="prev" href={caseHref(prev)} rel="prev">
+            <span class="dir">&lt;- {s.prevInProject}</span>
+            <span class="t ttl">{nb(prev.data.title)}</span>
+          </a>
+        ) : (
+          <a class="prev" href={projectHref ?? casesHref}>
+            <span class="dir">&lt;-</span>
+            <span class="t">{project?.data.title ?? s.casesTitle}</span>
+          </a>
+        )
+      }
+      {
+        next ? (
+          <a class="next" href={caseHref(next)} rel="next">
+            <span class="dir">{s.nextInProject} -&gt;</span>
+            <span class="t ttl">{nb(next.data.title)}</span>
+          </a>
+        ) : (
+          <a class="next" href={casesHref}>
+            <span class="dir">-&gt;</span>
+            <span class="t">{s.allCases}</span>
+          </a>
+        )
+      }
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .back {
+    margin: 0 0 var(--s6);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .back a {
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .head {
+    margin-bottom: var(--s6);
+  }
+
+  .head .sect-label {
+    margin-bottom: var(--s4);
+  }
+
+  h1 {
+    margin: 0;
+    max-width: 30ch;
+    font-size: clamp(1.75rem, 4.5vw, 2.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2) var(--s4);
+    margin: var(--s4) 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+
+  .draft {
+    margin: var(--s4) 0 0;
+    padding: var(--s2) var(--s3);
+    max-width: var(--measure);
+    border: 1px dashed var(--border-strong);
+    font-size: 0.875rem;
+  }
+
+  .short {
+    max-width: 46rem;
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text-bright);
+  }
+
+  .related {
+    margin-top: var(--s7);
+    max-width: var(--measure);
+  }
+
+  .related ul {
+    margin: 0;
+    padding-left: var(--s5);
+  }
+
+  .related li {
+    margin-bottom: var(--s2);
+  }
+
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s4) var(--s5);
+    margin-top: var(--s7);
+    padding: var(--s5);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .cta p {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-bright);
+  }
+
+  .pager {
+    display: grid;
+    gap: var(--s4);
+    margin-top: var(--s6);
+  }
+
+  @media (min-width: 40rem) {
+    .pager {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .pager .next {
+      text-align: right;
+    }
+  }
+
+  .pager a {
+    display: grid;
+    gap: var(--s1);
+    padding: var(--s4) var(--s5);
+    border: 1px solid var(--border);
+    text-decoration: none;
+    transition: border-color var(--dur) var(--ease);
+  }
+
+  .pager a:hover,
+  .pager a:focus-visible {
+    border-color: var(--gold);
+  }
+
+  .pager .dir {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  .pager .t {
+    font-family: var(--font-head);
+    font-weight: 500;
+    color: var(--text-bright);
+  }
+</style>

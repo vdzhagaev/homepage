@@ -1,0 +1,51 @@
+---
+import Base from '../layouts/Base.astro';
+import CaseList from './CaseList.astro';
+import { casesLabel, t, type Lang } from '../i18n';
+import { getCases, getProjects } from '../lib/cases';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t[lang];
+const cases = await getCases(lang);
+const projects = await getProjects(lang);
+---
+
+<Base lang={lang} title={s.casesTitle} description={s.casesIntro} path="/cases/" current="cases">
+  <div class="wrap">
+    <header class="head">
+      <h1>{s.casesTitle}</h1>
+      <p class="intro">{s.casesIntro}</p>
+      <p class="count">{casesLabel(lang, cases.length)}</p>
+    </header>
+    <CaseList lang={lang} cases={cases} projects={projects} />
+  </div>
+</Base>
+
+<style>
+  .head {
+    margin-bottom: var(--s6);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 5vw, 3rem);
+    letter-spacing: -0.03em;
+  }
+
+  .intro {
+    max-width: var(--measure);
+    margin: var(--s3) 0 0;
+    color: var(--text);
+  }
+
+  .count {
+    margin: var(--s2) 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+</style>

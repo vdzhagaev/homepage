@@ -1,0 +1,266 @@
+---
+// Mono = the owner's terminal stack: Atkinson Hyperlegible Mono (Latin) with Geist Mono for Cyrillic.
+import '@fontsource/atkinson-hyperlegible-mono/400.css';
+import '@fontsource/atkinson-hyperlegible-mono/500.css';
+import '@fontsource/atkinson-hyperlegible-mono/600.css';
+import '@fontsource/geist-mono/400.css';
+import '@fontsource/geist-mono/500.css';
+import '@fontsource/geist-mono/600.css';
+// Headings.
+import '@fontsource/onest/500.css';
+import '@fontsource/onest/700.css';
+// Labels of the hand-drawn (rough.js) diagrams.
+import '@fontsource/caveat/500.css';
+import '@fontsource/caveat/700.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/400-italic.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '../styles/global.css';
+
+import { ClientRouter } from 'astro:transitions';
+import { EMAIL, GITHUB, TELEGRAM, counterpartPath, cvPdf, localePath, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  /** Page title; the site name is appended. Omit on the home page. */
+  title?: string;
+  description: string;
+  /** Language-neutral path of this page, e.g. `/`, `/cv/`, `/cases/x/`. */
+  path: string;
+  current?: 'cases' | 'projects' | 'cv' | 'now';
+}
+
+const { lang, title, description, path, current } = Astro.props;
+const s = t[lang];
+const fullTitle = title ? `${title} · ${s.name}` : `${s.name} — ${s.role}`;
+const altLang: Lang = lang === 'en' ? 'ru' : 'en';
+const altHref = counterpartPath(lang, path);
+const canonical = new URL(localePath(lang, path), Astro.site);
+const altCanonical = new URL(altHref, Astro.site);
+const ogImage = new URL(lang === 'en' ? '/og.png' : '/og-ru.png', Astro.site);
+const ogLocale = lang === 'en' ? 'en_US' : 'ru_RU';
+
+const nav = [
+  { key: 'cases', href: localePath(lang, '/cases/'), label: s.nav.cases },
+  { key: 'projects', href: localePath(lang, '/projects/'), label: s.nav.projects },
+  { key: 'cv', href: localePath(lang, '/cv/'), label: s.nav.cv },
+  { key: 'now', href: localePath(lang, '/now/'), label: s.nav.now },
+] as const;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#0c0c0e" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="alternate" hreflang={altLang} href={altCanonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="vdzhagaev.tech" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'ru_RU' : 'en_US'} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${s.name} — ${s.role}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#main">{s.skip}</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href={localePath(lang, '/')} aria-label={s.name}>
+          <span aria-hidden="true">{s.short}</span>
+        </a>
+        <nav aria-label={s.navLabel}>
+          <ul>
+            {
+              nav.map((item) => (
+                <li>
+                  <a href={item.href} aria-current={current === item.key ? 'page' : undefined}>
+                    {item.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a href={GITHUB} rel="me">{s.nav.github}</a>
+            </li>
+            <li class="lang">
+              <a href={altHref} hreflang={altLang} lang={altLang}>
+                <span class="lang-current" aria-hidden="true">{lang.toUpperCase()}</span><span
+                  class="lang-sep"
+                  aria-hidden="true">/</span
+                >{s.langSwitch}<span class="visually-hidden"> — {s.langSwitchLabel}</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap foot">
+        <p>{s.footer}</p>
+        <ul aria-label={s.contactsLabel}>
+          <li><a href={TELEGRAM} rel="me">Telegram</a></li>
+          <li><a href={`mailto:${EMAIL}`}>Email</a></li>
+          <li><a href={GITHUB} rel="me">GitHub</a></li>
+          <li><a href={cvPdf(lang)}>CV</a></li>
+          <li><a href={localePath(lang, '/colophon/')}>{s.colophon}</a></li>
+        </ul>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/open.ts';
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: absolute;
+    left: 0.75rem;
+    top: -3rem;
+    z-index: 10;
+    padding: 0.5rem 0.75rem;
+    background: var(--surface-raised);
+    color: var(--gold-bright);
+    border: 1px solid var(--gold);
+  }
+
+  .skip:focus {
+    top: 0.75rem;
+  }
+
+  .site-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2) var(--s5);
+    padding-block: var(--s4);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+  }
+
+  .brand::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-right: 0.6rem;
+    background: var(--blood);
+    vertical-align: 0.1em;
+  }
+
+  .brand {
+    color: var(--text-bright);
+    font-weight: 600;
+    text-decoration: none;
+    letter-spacing: 0.02em;
+  }
+
+  nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  nav a {
+    color: var(--text-muted);
+    text-decoration: none;
+    padding-block: 0.25rem;
+  }
+
+  nav a:hover,
+  nav a:focus-visible {
+    color: var(--text-bright);
+  }
+
+  nav a[aria-current='page'] {
+    color: var(--gold-bright);
+    box-shadow: inset 0 -1px 0 var(--gold);
+  }
+
+  .lang a {
+    color: var(--text-muted);
+  }
+
+  .lang-current {
+    color: var(--gold);
+  }
+
+  .lang-sep {
+    margin-inline: 0.2rem;
+    color: var(--border-strong);
+  }
+
+  main {
+    display: block;
+    padding-block: clamp(var(--s6), 5vw, var(--s7)) var(--s7);
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s3) var(--s6);
+    padding-block: var(--s5) var(--s6);
+  }
+
+  .foot p {
+    margin: 0;
+  }
+
+  .foot ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2) var(--s5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .foot a {
+    color: var(--text-muted);
+  }
+
+</style>

@@ -1,0 +1,404 @@
+---
+import { openAttrs } from '../lib/branch';
+// All cases as one-line rows, newest first. Filter chips by project and type,
+// and an optional "group by project" view. Without JS everything is shown.
+import { CASE_TYPES } from '../content.config';
+import { localePath, t, type Lang } from '../i18n';
+import Metric from './Metric.astro';
+import { nb, tagOf } from '../lib/inline';
+import { headlineOf, slugOf, type CaseEntry, type ProjectEntry } from '../lib/cases';
+
+interface Props {
+  lang: Lang;
+  cases: CaseEntry[];
+  projects: ProjectEntry[];
+}
+
+const { lang, cases, projects } = Astro.props;
+const s = t[lang];
+const projectTitle = new Map(projects.map((p) => [slugOf(p), p.data.title]));
+const usedProjects = projects.filter((p) => cases.some((c) => c.data.project === slugOf(p)));
+const usedTypes = CASE_TYPES.filter((ty) => cases.some((c) => c.data.type === ty));
+const href = (c: CaseEntry) => localePath(lang, `/cases/${slugOf(c)}/`);
+const groups = usedProjects.map((p) => ({ p, items: cases.filter((c) => c.data.project === slugOf(p)) }));
+---
+
+<div class="case-list" data-case-list>
+  <div class="controls" data-controls hidden>
+    <div class="group" role="group" aria-label={s.filterProject}>
+      <span class="glabel">{s.filterProject}</span>
+      <button type="button" data-f="project" data-v="all" aria-pressed="true">{s.filterAll}</button>
+      {
+        usedProjects.map((p) => (
+          <button type="button" data-f="project" data-v={slugOf(p)} aria-pressed="false">
+            {p.data.title}
+          </button>
+        ))
+      }
+    </div>
+    <div class="group" role="group" aria-label={s.filterType}>
+      <span class="glabel">{s.filterType}</span>
+      <button type="button" data-f="type" data-v="all" aria-pressed="true">{s.filterAll}</button>
+      {
+        usedTypes.map((ty) => (
+          <button type="button" data-f="type" data-v={ty} aria-pressed="false">
+            {s.types[ty]}
+          </button>
+        ))
+      }
+    </div>
+    <label class="toggle"><input type="checkbox" data-group /> {s.groupByProject}</label>
+  </div>
+
+  <ol class="rows" data-view="flat">
+    {
+      cases.map((c) => (
+        <li class="row" data-project={c.data.project} data-type={c.data.type}>
+          <a href={href(c)} {...openAttrs(c, lang, slugOf(c))}>
+            <span class="period">{c.data.period}</span>
+            <span class="main">
+              <span class="title ttl">{nb(c.data.title)}</span>
+              <span class="short">{nb(c.data.short)}</span>
+            </span>
+            <span class="term" data-term data-rest="" aria-hidden="true" />
+            <span class="metric">{headlineOf(c) && <Metric value={headlineOf(c)!} />}</span>
+            <span class="tags">
+              <span class="taglist">
+                <span class="tag" data-tag-filter={c.data.type}>{tagOf(s.types[c.data.type])}</span>
+                {c.data.area && <span class="tag">{tagOf(c.data.area)}</span>}
+              </span>
+              <span class="proj">{projectTitle.get(c.data.project)}</span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+
+  <div class="grouped" data-view="grouped" hidden>
+    {
+      groups.map(({ p, items }) => (
+        <section class="pgroup" data-pgroup={slugOf(p)}>
+          <h2>
+            <a href={localePath(lang, `/projects/${slugOf(p)}/`)}>{p.data.title}</a>
+          </h2>
+          <ol class="rows">
+            {items.map((c) => (
+              <li class="row" data-project={c.data.project} data-type={c.data.type}>
+                <a href={href(c)} {...openAttrs(c, lang, slugOf(c))}>
+                  <span class="period">{c.data.period}</span>
+                  <span class="main">
+                    <span class="title ttl">{nb(c.data.title)}</span>
+                    <span class="short">{nb(c.data.short)}</span>
+                  </span>
+                  <span class="term" data-term data-rest="" aria-hidden="true" />
+                  <span class="metric">{headlineOf(c) && <Metric value={headlineOf(c)!} />}</span>
+                  <span class="tags">
+                    <span class="taglist">
+                      <span class="tag" data-tag-filter={c.data.type}>{tagOf(s.types[c.data.type])}</span>
+                      {c.data.area && <span class="tag">{tagOf(c.data.area)}</span>}
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))
+    }
+  </div>
+  <p class="empty" data-empty hidden>—</p>
+</div>
+
+<script>
+  const init = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-case-list]')) {
+      if (root.dataset.ready) continue;
+      root.dataset.ready = '1';
+      const controls = root.querySelector<HTMLElement>('[data-controls]')!;
+      const buttons = [...root.querySelectorAll<HTMLButtonElement>('button[data-f]')];
+      const groupBox = root.querySelector<HTMLInputElement>('[data-group]')!;
+      const flat = root.querySelector<HTMLElement>('[data-view="flat"]')!;
+      const grouped = root.querySelector<HTMLElement>('[data-view="grouped"]')!;
+      const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+      controls.hidden = false;
+
+      const state = { project: 'all', type: 'all' };
+      const params = new URLSearchParams(location.search);
+      for (const k of ['project', 'type'] as const) {
+        const v = params.get(k);
+        if (v && buttons.some((b) => b.dataset.f === k && b.dataset.v === v)) state[k] = v;
+      }
+      groupBox.checked = params.get('group') === 'project';
+
+      const sync = () => {
+        for (const b of buttons) b.setAttribute('aria-pressed', String(state[b.dataset.f as 'project' | 'type'] === b.dataset.v));
+        flat.hidden = groupBox.checked;
+        grouped.hidden = !groupBox.checked;
+        let visible = 0;
+        for (const row of root.querySelectorAll<HTMLElement>('.row')) {
+          const ok =
+            (state.project === 'all' || row.dataset.project === state.project) &&
+            (state.type === 'all' || row.dataset.type === state.type);
+          row.hidden = !ok;
+          if (ok && row.closest('[data-view]') === (groupBox.checked ? grouped : flat)) visible++;
+        }
+        for (const g of grouped.querySelectorAll<HTMLElement>('[data-pgroup]')) {
+          g.hidden = ![...g.querySelectorAll<HTMLElement>('.row')].some((r) => !r.hidden);
+        }
+        empty.hidden = visible > 0;
+        const q = new URLSearchParams();
+        if (state.project !== 'all') q.set('project', state.project);
+        if (state.type !== 'all') q.set('type', state.type);
+        if (groupBox.checked) q.set('group', 'project');
+        history.replaceState(history.state, '', q.size ? `?${q}` : location.pathname);
+      };
+      for (const b of buttons)
+        b.addEventListener('click', () => {
+          state[b.dataset.f as 'project' | 'type'] = b.dataset.v!;
+          sync();
+        });
+      groupBox.addEventListener('change', sync);
+
+      // Type tags inside rows: hovering previews the filter (other rows dim), clicking applies it.
+      // The filter buttons above stay the keyboard path; this is a pointer shortcut.
+      for (const tag of root.querySelectorAll<HTMLElement>('[data-tag-filter]')) {
+        const type = tag.dataset.tagFilter!;
+        tag.addEventListener('pointerenter', () => {
+          root.dataset.preview = type;
+          for (const row of root.querySelectorAll<HTMLElement>('.row')) row.toggleAttribute('data-dim', row.dataset.type !== type);
+        });
+        tag.addEventListener('pointerleave', () => {
+          delete root.dataset.preview;
+          for (const row of root.querySelectorAll<HTMLElement>('.row[data-dim]')) row.removeAttribute('data-dim');
+        });
+        tag.addEventListener('click', (e) => {
+          e.preventDefault();
+          state.type = type;
+          sync();
+          tag.dispatchEvent(new PointerEvent('pointerleave'));
+          root.scrollIntoView({ block: 'start' });
+        });
+      }
+      sync();
+    }
+  };
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .row {
+    transition: opacity var(--dur) var(--ease);
+  }
+
+  .row[data-dim] {
+    opacity: 0.35;
+  }
+
+  [data-tag-filter] {
+    cursor: pointer;
+  }
+
+  .controls:not([hidden]) {
+    display: grid;
+    gap: var(--s3);
+    margin-bottom: var(--s5);
+    padding-bottom: var(--s4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+  }
+
+  .glabel {
+    min-width: 5.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+  }
+
+  /* Filters are plain mono words; the active one is gold and underlined, no pill backgrounds. */
+  button {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    padding: var(--s1) var(--s1);
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+
+  button:hover,
+  button:focus-visible {
+    color: var(--text-bright);
+    text-decoration-color: var(--border-strong);
+  }
+
+  button[aria-pressed='true'] {
+    color: var(--gold-bright);
+    text-decoration-color: var(--gold);
+  }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .toggle input {
+    accent-color: var(--gold);
+  }
+
+  .rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+
+  .row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .row a {
+    display: grid;
+    gap: var(--s1) var(--s5);
+    padding: var(--s4) var(--s2);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .row a:hover,
+  .row a:focus-visible {
+    background: var(--surface);
+  }
+
+  /* "$ open <slug>" types into the bottom-right corner; the fetch lines expand the row. */
+  .row a {
+    position: relative;
+  }
+
+  .row .term {
+    position: absolute;
+    right: var(--s2);
+    bottom: 0.15rem;
+    font-size: 0.75rem;
+    pointer-events: none;
+  }
+
+  .row a[data-loading] .term {
+    position: static;
+    /* Last, on its own full-width line: the row's columns stay where they were. */
+    order: 99;
+    grid-column: 1 / -1;
+    font-size: 0.8125rem;
+  }
+
+  .row a:hover .title,
+  .row a:focus-visible .title {
+    color: var(--gold-bright);
+  }
+
+  @media (min-width: 56rem) {
+    .row a {
+      grid-template-columns: 9.5rem minmax(0, 1fr) 14rem 11rem;
+      align-items: baseline;
+    }
+  }
+
+  .period,
+  .metric,
+  .tags {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .period {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .main {
+    display: grid;
+    gap: var(--s1);
+    min-width: 0;
+  }
+
+  .title {
+    font-family: var(--font-head);
+    font-weight: 500;
+    color: var(--text-bright);
+  }
+
+  .short {
+    font-size: 0.9375rem;
+    color: var(--text);
+  }
+
+  .metric {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--gold-bright);
+  }
+
+  .metric:empty {
+    display: none;
+  }
+
+  @media (min-width: 56rem) {
+    .metric:empty {
+      display: block;
+    }
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1) var(--s2);
+    color: var(--text-muted);
+  }
+
+  .proj {
+    align-self: center;
+  }
+
+  .pgroup + .pgroup {
+    margin-top: var(--s7);
+  }
+
+  .pgroup h2 {
+    margin: 0 0 var(--s3);
+    font-size: 1.125rem;
+  }
+
+  .pgroup h2 a {
+    color: var(--text-bright);
+    text-decoration: none;
+  }
+
+  .pgroup h2 a:hover,
+  .pgroup h2 a:focus-visible {
+    color: var(--gold-bright);
+  }
+
+  .empty {
+    color: var(--text-muted);
+  }
+</style>

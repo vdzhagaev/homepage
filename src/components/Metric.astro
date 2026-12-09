@@ -1,0 +1,34 @@
+---
+// A gold metric with an optional measurement-environment label: "[prod] p50 24 s → 1.8 s".
+import { metricParts } from '../lib/inline';
+
+interface Props {
+  value: string;
+}
+
+const p = metricParts(Astro.props.value);
+---
+
+{p.env && <span class="env">{p.env}</span>}<span class="v">{p.value}</span>
+
+<style>
+  /* A value never wraps mid-value; the label may sit on the line above it. */
+  .v {
+    white-space: nowrap;
+  }
+
+  .env {
+    display: inline-block;
+    margin-right: 0.45em;
+    padding: 0 0.35em;
+    border: 1px solid var(--border-strong);
+    border-radius: 3px;
+    color: var(--muted);
+    font-size: max(0.78em, 12px);
+    letter-spacing: 0.04em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    vertical-align: 0.06em;
+    white-space: nowrap;
+  }
+</style>

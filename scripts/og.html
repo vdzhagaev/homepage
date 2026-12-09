@@ -1,0 +1,134 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      @font-face {
+        font-family: 'Plex Sans';
+        font-weight: 400;
+        src: url('/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+2010-205F, U+2190-21FF;
+      }
+      @font-face {
+        font-family: 'Plex Sans';
+        font-weight: 400;
+        src: url('/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-cyrillic-400-normal.woff2') format('woff2');
+        unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      @font-face {
+        font-family: 'Plex Sans';
+        font-weight: 600;
+        src: url('/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+2010-205F, U+2190-21FF;
+      }
+      @font-face {
+        font-family: 'Plex Sans';
+        font-weight: 600;
+        src: url('/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-cyrillic-600-normal.woff2') format('woff2');
+        unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+      }
+      /* Mono = the site's terminal stack: Atkinson Hyperlegible Mono, Cyrillic from Geist Mono. */
+      @font-face {
+        font-family: 'Atkinson Hyperlegible Mono';
+        font-weight: 400;
+        src: url('/node_modules/@fontsource/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-400-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+2010-205F;
+      }
+      @font-face {
+        font-family: 'Geist Mono';
+        font-weight: 400;
+        src: url('/node_modules/@fontsource/geist-mono/files/geist-mono-cyrillic-400-normal.woff2') format('woff2');
+        unicode-range: U+0400-045F;
+      }
+      /* Headings: Onest. */
+      @font-face {
+        font-family: 'Onest';
+        font-weight: 700;
+        src: url('/node_modules/@fontsource/onest/files/onest-latin-700-normal.woff2') format('woff2');
+        unicode-range: U+0000-00FF, U+2010-205F;
+      }
+      @font-face {
+        font-family: 'Onest';
+        font-weight: 700;
+        src: url('/node_modules/@fontsource/onest/files/onest-cyrillic-700-normal.woff2') format('woff2');
+        unicode-range: U+0400-045F;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #0c0c0e;
+        color: #c9ccca;
+        font-family: 'Plex Sans', sans-serif;
+      }
+      .card {
+        position: absolute;
+        inset: 56px 64px;
+        display: flex;
+        flex-direction: column;
+        padding: 56px 64px;
+        background: #161619;
+        border: 1px solid #292e31;
+        border-top: 4px solid #b99543;
+      }
+      h1 {
+        margin: 0;
+        font-family: 'Onest', 'Plex Sans', sans-serif;
+        font-size: 76px;
+        font-weight: 700;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        color: #dfe2e0;
+      }
+      .role {
+        margin: 20px 0 0;
+        font-family: 'Atkinson Hyperlegible Mono', 'Geist Mono', monospace;
+        font-size: 26px;
+        color: #929b98;
+      }
+      .tagline {
+        margin: 32px 0 0;
+        max-width: 30em;
+        font-size: 32px;
+        line-height: 1.35;
+        color: #dfe2e0;
+      }
+      .site {
+        margin-top: auto;
+        font-family: 'Atkinson Hyperlegible Mono', 'Geist Mono', monospace;
+        font-size: 26px;
+        color: #d1b36e;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1 id="name"></h1>
+      <p class="role" id="role"></p>
+      <p class="tagline" id="tagline"></p>
+      <p class="site">vdzhagaev.tech</p>
+    </div>
+    <script>
+      const copy = {
+        en: {
+          name: 'Vyacheslav Dzhagaev',
+          role: 'Backend / Full-Stack Engineer',
+          tagline: 'I like figuring out why a system behaves the way it does — and I write down why I chose one way over another.',
+        },
+        ru: {
+          name: 'Вячеслав Джагаев',
+          role: 'Backend / Full-Stack инженер',
+          tagline: 'Люблю разбираться, почему система ведёт себя именно так, — и записываю, почему решил так, а не иначе.',
+        },
+      };
+      const lang = new URLSearchParams(location.search).get('lang') === 'ru' ? 'ru' : 'en';
+      document.documentElement.lang = lang;
+      for (const k of ['name', 'role', 'tagline']) document.getElementById(k).textContent = copy[lang][k];
+    </script>
+  </body>
+</html>

@@ -1,0 +1,571 @@
+/*
+ * Gold and Blood — the only place where colours are defined.
+ * Contrast against --bg (#0c0c0e), WCAG 2.x:
+ *   --text 12.1:1 · --text-muted 6.9:1 · --gold 6.9:1 · --gold-bright 9.7:1 · --blood-text 6.6:1
+ * --blood is for lines and areas only, never for text (2.3:1).
+ */
+:root {
+  color-scheme: dark;
+
+  --bg: #0c0c0e;
+  --surface: #161619;
+  --surface-raised: #1c1c20;
+  --border: #292e31;
+  --border-strong: #383d40;
+
+  --text: #c9ccca;
+  --text-bright: #dfe2e0;
+  --text-muted: #929b98;
+
+  --gold: #b99543;
+  --gold-bright: #d1b36e;
+  --gold-wash: #2b2215;
+  --gold-line: #5a4a25;
+
+  --blood: #8f2639;
+  --blood-deep: #3b1821;
+  --blood-text: #d87a88;
+
+  /* Atkinson Hyperlegible Mono has no Cyrillic: Russian text in mono contexts falls through to Geist Mono. */
+  --font-mono: 'Atkinson Hyperlegible Mono', 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  /* Headings and titles (Latin + Cyrillic), weights 500/700. */
+  --font-head: 'Onest', 'IBM Plex Sans', system-ui, sans-serif;
+  /* Hand-drawn diagram labels (rough.js figures). */
+  --font-hand: 'Caveat', 'Onest', cursive;
+  --font-sans: 'IBM Plex Sans', 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --measure: 65ch;
+  /* One container width for header, content and footer. */
+  --page: 72rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
+  /* Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 px. */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+  --s8: 4rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--gold-wash);
+  color: var(--text-bright);
+}
+
+a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--gold) 45%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--text-bright);
+  text-decoration-color: var(--gold-bright);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text-bright);
+  font-family: var(--font-head);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+h1 {
+  letter-spacing: -0.025em;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--text-bright);
+  background: var(--surface);
+  padding: 0.05em 0.3em;
+  border-radius: 2px;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin: 2.5rem 0;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--page);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* Long-form text: limited measure. */
+.prose {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  max-width: var(--measure);
+}
+
+/* Mono is only for small labels, nav, tags, dates, metric numbers and code. */
+.mono {
+  font-family: var(--font-mono);
+}
+
+.prose strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Section heading inside pages: clearly above body text, below the page title. */
+.section-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  margin: 0 0 var(--s5);
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-bright);
+}
+
+/* Field labels: mono, small, uppercase. */
+.field-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.prose strong,
+strong.hl {
+  color: var(--gold-bright);
+}
+
+.print-only {
+  display: none !important;
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .skip,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: revert !important;
+  }
+}
+
+/* v1-style section label: "§ CASE #01 · 2026-10 · project ─────────" */
+.sect-label {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sect-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sect-label::after {
+  content: '';
+  flex: 1;
+  min-width: var(--s5);
+  height: 1px;
+  background: var(--border-strong);
+}
+
+/* Shell-prompt heading: "$ ls cases --featured · label" */
+.prompt-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s3);
+  margin: 0 0 var(--s5);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-bright);
+}
+
+.prompt-h .ps {
+  color: var(--gold);
+}
+
+.prompt-h .lbl {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+/* Light text tags (#nestjs #postgres): mono, small, muted, no pills or borders. */
+.taglist {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.15em 0.75em;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.tag::before {
+  content: '#';
+  margin-right: 0.05em;
+  color: color-mix(in srgb, var(--gold) 55%, var(--bg));
+}
+
+/* ------------------------------------------------------------------ */
+/* Interaction. Smooth and short (150–220 ms, --ease); only typing and   */
+/* cursors are stepped. Every hover state also on :focus-visible;       */
+/* instant under reduced motion (the global rule above).                */
+/* ------------------------------------------------------------------ */
+
+:root {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 180ms;
+}
+
+/* 1. Inline text links: a thin underline draws left -> right, the text warms to gold. No fill. */
+.sections a,
+.related a,
+.back a,
+.meta a:not(.tag),
+.desc a,
+.prose a,
+.contacts a,
+.now-line a,
+.off a,
+.all a,
+.site-footer li a,
+.colophon dd a,
+.body a,
+.next-steps a {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 1px;
+  transition:
+    background-size var(--dur) var(--ease),
+    color var(--dur) var(--ease);
+}
+
+:root .sections a:hover,
+:root .sections a:focus-visible,
+:root .related a:hover,
+:root .related a:focus-visible,
+:root .back a:hover,
+:root .back a:focus-visible,
+:root .meta a:not(.tag):hover,
+:root .meta a:not(.tag):focus-visible,
+:root .desc a:hover,
+:root .desc a:focus-visible,
+:root .prose a:hover,
+:root .prose a:focus-visible,
+:root .contacts a:hover,
+:root .contacts a:focus-visible,
+:root .now-line a:hover,
+:root .now-line a:focus-visible,
+:root .off a:hover,
+:root .off a:focus-visible,
+:root .all a:hover,
+:root .all a:focus-visible,
+:root .site-footer li a:hover,
+:root .site-footer li a:focus-visible,
+:root .colophon dd a:hover,
+:root .colophon dd a:focus-visible,
+:root .body a:hover,
+:root .body a:focus-visible,
+:root .next-steps a:hover,
+:root .next-steps a:focus-visible {
+  background-size: 100% 1px;
+  /* !important: component link colours have the same specificity and load later. */
+  color: var(--gold-bright) !important;
+}
+
+/* Links inside running text keep a faint resting underline, so they read as links. */
+.meta a:not(.tag),
+.related a,
+.desc a,
+.sections a,
+.prose a,
+.body a,
+.colophon dd a,
+.next-steps a {
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(var(--gold-line), var(--gold-line));
+  background-size:
+    0% 1px,
+    100% 1px;
+}
+
+:root .meta a:not(.tag):hover,
+:root .meta a:not(.tag):focus-visible,
+:root .related a:hover,
+:root .related a:focus-visible,
+:root .desc a:hover,
+:root .desc a:focus-visible,
+:root .sections a:hover,
+:root .sections a:focus-visible,
+:root .prose a:hover,
+:root .prose a:focus-visible,
+:root .body a:hover,
+:root .body a:focus-visible,
+:root .colophon dd a:hover,
+:root .colophon dd a:focus-visible,
+:root .next-steps a:hover,
+:root .next-steps a:focus-visible {
+  background-size:
+    100% 1px,
+    100% 1px;
+}
+
+/* 2. Case tiles and rows: a `>` prompt slides in before the title (inside the padding, on the
+   title's own baseline: same font size and line-height), and a red block cursor blinks at its end. */
+.ttl::before {
+  /* Inline (not absolute): it sits on the title's own baseline. 1ch glyph + 0.5ch gap, pulled
+     out into the padding by a negative margin of the same width, so the title does not move. */
+  content: '>';
+  display: inline-block;
+  width: 1.5ch;
+  margin-left: -1.5ch;
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  font-weight: 400;
+  color: var(--gold);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition:
+    opacity var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+@media (max-width: 40rem) {
+  /* Narrow rows have almost no side padding: keep only the cursor block there. */
+  .ttl::before {
+    content: none;
+  }
+}
+
+.ttl::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 0.95em;
+  margin-left: 0.2em;
+  vertical-align: -0.1em;
+  background: var(--blood);
+  opacity: 0;
+}
+
+a:hover .ttl::before,
+a:focus-visible .ttl::before {
+  opacity: 1;
+  transform: none;
+}
+
+a:hover .ttl::after,
+a:focus-visible .ttl::after {
+  opacity: 1;
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The "open" command (src/scripts/open.ts): typed on hover, a short CLI fetch on click. */
+.term {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text-muted);
+  white-space: pre;
+}
+
+.term .tlines {
+  display: grid;
+  margin-top: 0.15rem;
+}
+
+.term .tl {
+  color: var(--text-muted);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.term .ok {
+  color: var(--text-bright);
+}
+
+.term .done {
+  color: var(--gold-bright);
+}
+
+.term.typing .t0 {
+  color: var(--text-bright);
+}
+
+.term.typing .t0::after {
+  content: '';
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.15em;
+  background: var(--blood);
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+
+/* Arrival after a client-side navigation: the main blocks print top-down (< 350 ms in total). */
+@media (prefers-reduced-motion: no-preference) {
+  .arrive main > * > * {
+    animation: arrive 200ms var(--ease) both;
+  }
+
+  .arrive main > * > :nth-child(2) {
+    animation-delay: 30ms;
+  }
+
+  .arrive main > * > :nth-child(3) {
+    animation-delay: 60ms;
+  }
+
+  .arrive main > * > :nth-child(4) {
+    animation-delay: 90ms;
+  }
+
+  .arrive main > * > :nth-child(5) {
+    animation-delay: 120ms;
+  }
+
+  .arrive main > * > :nth-child(n + 6) {
+    animation-delay: 140ms;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+/* The ClientRouter's own cross-fade is off: the arrival above is the transition. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* 3. Tags: the '#' turns crimson on a tag that does something (link or filter preview). */
+a.tag:hover::before,
+a.tag:focus-visible::before,
+.tag[data-tag-filter]:hover::before {
+  color: var(--blood-text);
+}
+
+a.tag {
+  color: inherit;
+  text-decoration: none;
+}
+
+a.tag:hover,
+a.tag:focus-visible {
+  color: var(--text-bright);
+}
+
+/* 8. Buttons: a keypress, not a lift — 1px down, pressed in. */
+.btn:active,
+button:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.35);
+}
+
+/* Inside a swept link every part takes the selection colour. */
+:root .all a:hover *,
+:root .all a:focus-visible *,
+:root .off a:hover *,
+:root .off a:focus-visible * {
+  color: inherit !important;
+}
